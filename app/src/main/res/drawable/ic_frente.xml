@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Triángulo de reproducción -->
+    <path android:fillColor="#FF3C3C" android:pathData="M42,30 L70,46 L42,62 Z" />
+    <!-- Flecha de descarga -->
+    <path android:fillColor="#FF6B35" android:pathData="M51,64 h6 v8 h7 l-10,10 l-10,-10 h7 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M38,84 h32 v3 h-32 z" />
+</vector>
