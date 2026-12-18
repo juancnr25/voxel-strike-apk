@@ -155,18 +155,35 @@ def descargar(url, calidad, desde_atajo):
     return 1
 
 
-def main():
-    args = [a for a in sys.argv[1:] if a.strip()]
-    desde_atajo = "atajo" in args
-    args = [a for a in args if a != "atajo"]
+def normalizar(c):
+    c = c.strip().lower()
+    if c in ("audio", "musica", "música"):
+        return "mp3"
+    return c[:-1] if c.endswith("p") and c[:-1].isdigit() else c
 
-    if args and args[0].lower() in ("instalar", "actualizar", "update"):
+
+def main():
+    # Acepta "URL 720" en un solo argumento (así lo manda la PWA por el Atajo) o separados
+    partes = " ".join(sys.argv[1:]).split()
+    desde_atajo = "atajo" in partes
+    partes = [p for p in partes if p != "atajo"]
+
+    if partes and partes[0].lower() in ("instalar", "actualizar", "update"):
         instalar()
         return 0
 
-    url = args[0] if args else input("Link de YouTube: ").strip()
-    calidad = (args[1] if len(args) > 1 else input("Calidad (1080/720/480/360/mp3) [720]: ").strip() or "720").lower()
-    calidad = calidad.replace("p", "").replace("audio", "mp3")
+    url = next((p for p in partes if p.startswith("http")), "")
+    resto = [normalizar(p) for p in partes if not p.startswith("http")]
+    calidad = next((r for r in resto if r in CALIDADES), "")
+    if not url:
+        if desde_atajo:
+            print("El Atajo no recibió un link de YouTube.")
+            os.system("open shortcuts://")
+            return 1
+        url = input("Link de YouTube: ").strip()
+    if not calidad:
+        # Desde Compartir llega solo el link: 720p por defecto
+        calidad = "720" if desde_atajo else normalizar(input("Calidad (1080/720/480/360/mp3) [720]: ").strip() or "720")
     if calidad not in CALIDADES:
         print(f"Calidad no válida: {calidad}. Usa una de: {', '.join(CALIDADES)}")
         return 1
