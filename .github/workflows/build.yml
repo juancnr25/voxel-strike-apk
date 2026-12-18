@@ -3,6 +3,7 @@ name: Compilar APK
 on:
   push:
     branches: [yt-downloader-android]
+    paths-ignore: ['ios/**']
   workflow_dispatch:
 
 permissions:

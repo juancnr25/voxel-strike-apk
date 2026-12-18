@@ -1,0 +1,177 @@
+"""
+YT_DOWNLOADER para iPhone (a-Shell)
+Misma lógica que YT_DOWNLOADER v3.1 de escritorio: calidad, MP3 y reintento
+con otros clientes de YouTube cuando aparece un 403.
+
+Uso en a-Shell:
+  python ytdl.py instalar                 # instala o actualiza yt-dlp
+  python ytdl.py "URL" 720                # 1080 | 720 | 480 | 360 | mp3
+  python ytdl.py                          # te pregunta la URL y la calidad
+
+Desde el Atajo (Ejecutar comando, "En la app"):
+  python ~/Documents/ytdl.py "URL" 720 atajo
+El archivo queda en $SHORTCUTS (lo recoge la acción "Obtener archivo")
+y una copia en Archivos → a-Shell → YT_DOWNLOADER.
+"""
+
+import os
+import shutil
+import subprocess
+import sys
+
+VERSION = "3.1-ios"
+CALIDADES = ("1080", "720", "480", "360", "mp3")
+DOCS = os.path.expanduser("~/Documents")
+CARPETA = os.path.join(DOCS, "YT_DOWNLOADER")
+
+# Clientes de YouTube que se prueban en orden cuando YouTube bloquea la descarga
+INTENTOS = [
+    ("por defecto", None),
+    ("android_vr", ["android_vr"]),
+    ("visionos + web_embedded + mweb", ["visionos", "web_embedded", "mweb"]),
+    ("tv + web_safari", ["tv", "web_safari"]),
+]
+
+
+def instalar():
+    print("Instalando yt-dlp con su componente EJS…")
+    subprocess.call([sys.executable, "-m", "pip", "install", "-U", "yt-dlp[default]"])
+    print("Listo. Vuelve a correr el comando de descarga.")
+
+
+def es_bloqueo(msg):
+    m = (msg or "").lower()
+    return any(k in m for k in ("403", "forbidden", "po token", "requested format is not available",
+                                "sign in to confirm", "unable to download video data", "n challenge"))
+
+
+def hay_ffmpeg():
+    try:
+        r = subprocess.run(["ffmpeg", "-version"], capture_output=True, text=True, timeout=20)
+        return r.returncode == 0 or "ffmpeg version" in (r.stdout + r.stderr)
+    except Exception:
+        return False
+
+
+def formato(calidad, ffmpeg):
+    if calidad == "mp3":
+        return "ba[ext=m4a]/ba/b"
+    h = int(calidad)
+    if not ffmpeg:
+        # Sin ffmpeg no se pueden unir video y audio: archivo único (YouTube lo da hasta 360p)
+        return f"b[height<={h}][ext=mp4]/b[height<={h}]/b"
+    # avc1 + m4a: el iPhone lo reproduce y lo guarda en Fotos sin recodificar
+    return (f"bv*[height<={h}][ext=mp4][vcodec^=avc1]+ba[ext=m4a]/"
+            f"bv*[height<={h}][ext=mp4]+ba[ext=m4a]/b[height<={h}][ext=mp4]/b[height<={h}]/b")
+
+
+def descargar(url, calidad, desde_atajo):
+    try:
+        import yt_dlp
+    except ImportError:
+        print("Falta yt-dlp. Corre primero:  python ytdl.py instalar")
+        return 1
+
+    ffmpeg = hay_ffmpeg()
+    print(f"YT_DOWNLOADER {VERSION}  |  yt-dlp {yt_dlp.version.__version__}  |  ffmpeg {'sí' if ffmpeg else 'NO'}")
+    if not ffmpeg and calidad != "360":
+        print("AVISO: sin ffmpeg YouTube solo da archivos únicos (360p). Prueba:  pkg install ffmpeg")
+
+    destino = os.environ.get("SHORTCUTS") if desde_atajo and os.environ.get("SHORTCUTS") else CARPETA
+    os.makedirs(destino, exist_ok=True)
+    os.makedirs(CARPETA, exist_ok=True)
+
+    hechos = []
+
+    def al_terminar(d):
+        if d.get("status") == "finished" and d.get("info_dict", {}).get("filepath"):
+            hechos.append(d["info_dict"]["filepath"])
+
+    def progreso(d):
+        if d.get("status") == "downloading":
+            pct = (d.get("_percent_str") or "").strip()
+            vel = (d.get("_speed_str") or "").strip()
+            print(f"\r  {pct}  {vel}      ", end="", flush=True)
+        elif d.get("status") == "finished":
+            print("\n  Uniendo / convirtiendo…")
+
+    base = {
+        "format": formato(calidad, ffmpeg),
+        "outtmpl": os.path.join(destino, "%(title).80B.%(ext)s"),
+        "windowsfilenames": True,
+        "noplaylist": True,
+        "retries": 10,
+        "fragment_retries": 10,
+        "progress_hooks": [progreso],
+        "postprocessor_hooks": [al_terminar],
+        "remote_components": ["ejs:github"],
+        "quiet": True,
+        "no_warnings": False,
+        "noprogress": True,
+        "cachedir": os.path.join(DOCS, ".cache-yt-dlp"),
+    }
+    if ffmpeg and calidad != "mp3":
+        base["merge_output_format"] = "mp4"
+    if calidad == "mp3" and ffmpeg:
+        base["postprocessors"] = [{"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": "0"}]
+
+    ultimo = ""
+    for i, (nombre, clientes) in enumerate(INTENTOS):
+        opts = dict(base)
+        if clientes:
+            opts["extractor_args"] = {"youtube": {"player_client": clientes}}
+        if i:
+            print(f"Reintentando con cliente: {nombre}")
+        try:
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                info = ydl.extract_info(url, download=True)
+            ruta = hechos[-1] if hechos else None
+            if not ruta and info:
+                ruta = info.get("requested_downloads", [{}])[-1].get("filepath")
+            print(f"\n¡LISTO! → {os.path.basename(ruta) if ruta else info.get('title', 'video')}")
+            if ruta and destino != CARPETA:
+                try:
+                    shutil.copy2(ruta, os.path.join(CARPETA, os.path.basename(ruta)))
+                except Exception:
+                    pass
+            print("Copia en: Archivos → a-Shell → YT_DOWNLOADER")
+            return 0
+        except Exception as e:
+            ultimo = str(e).replace("ERROR: ", "").strip()
+            print(f"\nERROR: {ultimo[:300]}")
+            if not es_bloqueo(ultimo):
+                break
+    print("\nNo se pudo descargar. Actualiza con:  python ytdl.py instalar")
+    if es_bloqueo(ultimo):
+        print("YouTube bloqueó la descarga: a-Shell no trae un motor JavaScript compatible con yt-dlp,")
+        print("así que algunas calidades pueden fallar. Prueba con 360 o mp3.")
+    return 1
+
+
+def main():
+    args = [a for a in sys.argv[1:] if a.strip()]
+    desde_atajo = "atajo" in args
+    args = [a for a in args if a != "atajo"]
+
+    if args and args[0].lower() in ("instalar", "actualizar", "update"):
+        instalar()
+        return 0
+
+    url = args[0] if args else input("Link de YouTube: ").strip()
+    calidad = (args[1] if len(args) > 1 else input("Calidad (1080/720/480/360/mp3) [720]: ").strip() or "720").lower()
+    calidad = calidad.replace("p", "").replace("audio", "mp3")
+    if calidad not in CALIDADES:
+        print(f"Calidad no válida: {calidad}. Usa una de: {', '.join(CALIDADES)}")
+        return 1
+    if "http" not in url:
+        print("Eso no parece un link de YouTube.")
+        return 1
+    codigo = descargar(url, calidad, desde_atajo)
+    if desde_atajo:
+        # Vuelve a la app Atajos para que guarde el archivo en Fotos
+        os.system("open shortcuts://")
+    return codigo
+
+
+if __name__ == "__main__":
+    sys.exit(main())
