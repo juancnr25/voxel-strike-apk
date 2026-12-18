@@ -10,8 +10,8 @@ Uso en a-Shell:
 
 Desde el Atajo (Ejecutar comando, "En la app"):
   python ~/Documents/ytdl.py "URL" 720 atajo
-El archivo queda en $SHORTCUTS (lo recoge la acción "Obtener archivo")
-y una copia en Archivos → a-Shell → YT_DOWNLOADER.
+El archivo queda en Archivos → a-Shell → YT_DOWNLOADER, y una copia en
+$SHORTCUTS/ytdl_ultimo.mp4 (o .mp3) para la acción "Get File" del Atajo.
 """
 
 import os
@@ -77,8 +77,7 @@ def descargar(url, calidad, desde_atajo):
     if not ffmpeg and calidad != "360":
         print("AVISO: sin ffmpeg YouTube solo da archivos únicos (360p). Prueba:  pkg install ffmpeg")
 
-    destino = os.environ.get("SHORTCUTS") if desde_atajo and os.environ.get("SHORTCUTS") else CARPETA
-    os.makedirs(destino, exist_ok=True)
+    destino = CARPETA
     os.makedirs(CARPETA, exist_ok=True)
 
     hechos = []
@@ -129,12 +128,20 @@ def descargar(url, calidad, desde_atajo):
             if not ruta and info:
                 ruta = info.get("requested_downloads", [{}])[-1].get("filepath")
             print(f"\n¡LISTO! → {os.path.basename(ruta) if ruta else info.get('title', 'video')}")
-            if ruta and destino != CARPETA:
+            print("Guardado en: Archivos → a-Shell → YT_DOWNLOADER")
+            atajos = os.environ.get("SHORTCUTS")
+            if desde_atajo and ruta and atajos:
+                # Nombre fijo para que el Atajo lo recoja con "Get File"
+                ext = os.path.splitext(ruta)[1].lower() or ".mp4"
+                for viejo in ("ytdl_ultimo.mp4", "ytdl_ultimo.mp3", "ytdl_ultimo.m4a", "ytdl_ultimo.webm"):
+                    try:
+                        os.remove(os.path.join(atajos, viejo))
+                    except OSError:
+                        pass
                 try:
-                    shutil.copy2(ruta, os.path.join(CARPETA, os.path.basename(ruta)))
-                except Exception:
-                    pass
-            print("Copia en: Archivos → a-Shell → YT_DOWNLOADER")
+                    shutil.copy2(ruta, os.path.join(atajos, "ytdl_ultimo" + ext))
+                except Exception as e:
+                    print(f"AVISO: no se pudo pasar el archivo al Atajo ({e})")
             return 0
         except Exception as e:
             ultimo = str(e).replace("ERROR: ", "").strip()
