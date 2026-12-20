@@ -183,10 +183,10 @@ body.gp .help kbd{border-color:var(--cyan)}
         <h3>Controles</h3>
         <div class="help" id="helpPC"><kbd>WASD</kbd> moverse · <kbd>Mouse</kbd> apuntar · <kbd>Clic</kbd> disparar · <kbd>Clic der.</kbd> apuntar o mira telescópica<br>
           <kbd>R</kbd> recargar · <kbd>1-4</kbd>/<kbd>rueda</kbd> armas · <kbd>Q</kbd> arma anterior · <kbd>B</kbd> comprar<br>
-          <kbd>E</kbd> plantar/desactivar · <kbd>Espacio</kbd> saltar · <kbd>Ctrl</kbd>/<kbd>C</kbd> agacharse · <kbd>Shift</kbd> caminar<br>
+          <kbd>E</kbd> plantar/desactivar o recoger arma · <kbd>Espacio</kbd> saltar · <kbd>Ctrl</kbd>/<kbd>C</kbd> agacharse · <kbd>Shift</kbd> caminar<br>
           <kbd>Tab</kbd> marcador · <kbd>V</kbd> cámara 1ª/3ª · <kbd>Esc</kbd> pausa</div>
-        <div class="help" id="helpPad" style="margin-top:8px"><b>Mando PS4/PS5:</b> stick izq. moverse · stick der. apuntar · <kbd>R2</kbd> disparar · <kbd>L2</kbd> apuntar/mira · <kbd>✕</kbd> saltar · <kbd>◯</kbd> agacharse · <kbd>□</kbd> recargar · <kbd>△</kbd> cambiar arma · <kbd>L1</kbd> arma anterior · <kbd>R1</kbd> granadas · <kbd>↑</kbd> comprar · <kbd>↓</kbd> plantar/desactivar · <kbd>←</kbd> cámara 1ª/3ª · <kbd>→</kbd> cuchillo · <kbd>L3</kbd> caminar · <kbd>Panel táctil</kbd> marcador · <kbd>Options</kbd> pausa. En los menús: cruceta para moverte, <kbd>✕</kbd> elegir, <kbd>◯</kbd> volver.</div>
-        <div class="help" id="helpTouch">Joystick izquierdo para moverte. Arrastra a la derecha para mover la mira, también sobre el botón de disparo. Toca <b>APUNTAR</b> para acercar la vista y disparar más preciso; la mira se pone roja sobre un rival. Mantén <b>USAR</b> para plantar o desactivar. Juega en horizontal.</div>
+        <div class="help" id="helpPad" style="margin-top:8px"><b>Mando PS4/PS5:</b> cruceta o stick izq. moverse · stick der. mirar · <kbd>□</kbd> o <kbd>R2</kbd> disparar · <kbd>✕</kbd> saltar · <kbd>◯</kbd> agacharse · <kbd>△</kbd> recoger arma o cambiar arma (mantener: plantar/desactivar) · <kbd>L2</kbd> apuntar/mira · <kbd>R1</kbd> recargar · <kbd>L1</kbd> granadas · <kbd>R3</kbd> cámara 1ª/3ª · <kbd>L3</kbd> caminar · <kbd>Create/Share</kbd> comprar · <kbd>Panel táctil</kbd> marcador · <kbd>Options</kbd> pausa. En los menús: cruceta, <kbd>✕</kbd> elegir, <kbd>◯</kbd> volver.</div>
+        <div class="help" id="helpTouch">Joystick izquierdo para moverte. Arrastra a la derecha para mover la mira, también sobre el botón de disparo. Toca <b>APUNTAR</b> para acercar la vista y disparar más preciso; la mira se pone roja sobre un rival. Mantén <b>USAR</b> para plantar o desactivar; tócalo junto a un arma del suelo para recogerla. Juega en horizontal.</div>
       </div>
     </div>
     <div>
@@ -1010,7 +1010,7 @@ function updateFX(dt){
   for(const f of FX.flashes)if(f.visible){f.userData.life-=dt;if(f.userData.life<=0)f.visible=false}
   if(flashLight.intensity>0)flashLight.intensity=Math.max(0,flashLight.intensity-dt*120);
 }
-function clearFX(){PART.n=0;partMesh.count=0;decalMesh.count=0;decalNext=0;trLife.fill(0);trPos.fill(0);trGeo.attributes.position.needsUpdate=true;G.nades.forEach(n=>scene.remove(n.mesh));G.nades=[];(G.smokes||[]).forEach(s=>scene.remove(s.group));G.smokes=[];G.fires=[];G.flashT=0}
+function clearFX(){(G.drops||[]).forEach(d=>scene.remove(d.mesh));G.drops=[];PART.n=0;partMesh.count=0;decalMesh.count=0;decalNext=0;trLife.fill(0);trPos.fill(0);trGeo.attributes.position.needsUpdate=true;G.nades.forEach(n=>scene.remove(n.mesh));G.nades=[];(G.smokes||[]).forEach(s=>scene.remove(s.group));G.smokes=[];G.fires=[];G.flashT=0}
 
 /* ================= VIEWMODEL ================= */
 const vmRoot=new THREE.Group();vmScene.add(vmCam);vmCam.add(vmRoot);const VM_BASE=new THREE.Vector3(0.2,-0.21,-0.42);vmRoot.position.copy(VM_BASE);
@@ -1045,7 +1045,7 @@ function setVM(a){if(vmCurrent)vmRoot.remove(vmCurrent);vmCurrent=buildVM(a.w.id
 
 /* ================= ESTADO DE JUEGO ================= */
 const G={inputMode:isTouch?'touch':'mouse',assistDY:0,assistDP:0,landK:0,killcam:null,running:false,paused:false,t:0,state:'menu',stateT:0,round:0,score:{own:0,enemy:0},sides:{own:'T',enemy:'CT'},actors:[],player:null,
-  xTick:0,onTarget:false,adsK:0,bomb:null,nades:[],smokes:[],fires:[],flashT:0,flashMax:1,loss:{T:0,CT:0},roundsPlayed:0,tSite:'A',spotted:{},specIdx:0,kick:0,shake:0,bobT:0,stepAcc:0,buyOpen:false,scoreOpen:false};
+  drops:[],xTick:0,onTarget:false,adsK:0,bomb:null,nades:[],smokes:[],fires:[],flashT:0,flashMax:1,loss:{T:0,CT:0},roundsPlayed:0,tSite:'A',spotted:{},specIdx:0,kick:0,shake:0,bobT:0,stepAcc:0,buyOpen:false,scoreOpen:false};
 const sideOf=a=>a.side;
 const aliveOf=s=>G.actors.filter(a=>a.alive&&a.side===s);
 const ROUND_TIME=115,FREEZE=6,BOMB_TIME=40,BUY_WINDOW=22;
@@ -1097,7 +1097,7 @@ function startRound(){
   const P=G.player;G.planting=0;G.defusing=0;setVM(P);G.kick=0;
   camera.fov=settings.fov;camera.updateProjectionMatrix();
   if(G.justSwapped)banner('Cambio de lado',`Ahora eres ${SIDE_NAME[G.sides.own]} · Ronda ${G.round}`,3.5,G.sides.own);
-  else banner(`Ronda ${G.round}`,(G.mode==='elim'?'Elimina al equipo rival · ':'')+(G.inputMode==='gamepad'?'Pulsa ↑ en la cruceta para comprar':isTouch?'Toca COMPRAR para equiparte':'Pulsa B para comprar'),2.5);
+  else banner(`Ronda ${G.round}`,(G.mode==='elim'?'Elimina al equipo rival · ':'')+(G.inputMode==='gamepad'?'Pulsa Create/Share para comprar':isTouch?'Toca COMPRAR para equiparte':'Pulsa B para comprar'),2.5);
   if(G.round===1||G.justSwapped){AFX.play('start')}G.justSwapped=false;
   updateBuyBtn();
 }
@@ -1216,6 +1216,7 @@ function kill(v,att,wid,hs){
   v.alive=false;v.hp=0;v.deaths++;v.deadT=G.t;v.planting=0;v.defusing=0;
   if(att&&att!==v&&att.side!==v.side){att.kills++;if(hs)att.hs++;att.money=Math.min(16000,att.money+(WPN[wid]?WPN[wid].reward:300))}
   if(G.bomb.state==='carried'&&G.bomb.carrier===v)dropBomb(v);
+  {const s=v.weapons[1]?1:(v.weapons[2]&&!['glock','usp'].includes(v.weapons[2].id)?2:0);if(s){spawnDrop(v.weapons[s],v.pos);v.weapons[s]=null;v.cur=v.weapons[2]?2:3}}
   if(G.bomb.defuser===v){G.bomb.defuser=null;G.bomb.defuseP=0}
   v.model.visible=true;v.model.userData.pack.visible=false;v.model.userData.marker.visible=false;
   addFeed(att,v,wid,hs);
@@ -1280,6 +1281,24 @@ function startFire(n){AFX.play('fire',n.pos,1.5);const p=n.pos.clone();p.y=hAt(p
 function smokeBlocks(a,b){for(const s of G.smokes){if(s.r<0.6)continue;_cs2.subVectors(b,a);const L=_cs2.length();_cs2.divideScalar(L);_cs3.subVectors(s.pos,a);let t=_cs3.dot(_cs2);t=clamp(t,0,L);
   _cs3.copy(a).addScaledVector(_cs2,t);if(_cs3.distanceTo(s.pos)<s.r)return true}return false}
 const _cs2=new THREE.Vector3(),_cs3=new THREE.Vector3();
+
+/* ================= ARMAS EN EL SUELO ================= */
+const DROP_LEN={pistol:0.32,smg:0.52,rifle:0.78,sniper:0.95,shotgun:0.74,lmg:0.85};
+function dropMesh(id){const d=WPN[id],L=DROP_LEN[d.type]||0.5,g=new THREE.Group();
+  const body=d.type==='sniper'?0x3e5a3a:id==='ak47'?0x5a3a20:0x2a2c30;
+  bx(L,0.09,0.07,body,0,0.06,0,g);bx(0.07,0.13,0.06,0x1d1f22,-L*0.18,-0.01,0,g);bx(L*0.35,0.03,0.075,0xf59e0b,L*0.15,0.115,0,g);
+  g.children.forEach(m=>m.castShadow=false);return g}
+function spawnDrop(w,pos){if(!w||!w.def||!w.def.mag)return;if(G.drops.length>=24){const o=G.drops.shift();scene.remove(o.mesh)}
+  const m=dropMesh(w.id);const p=new THREE.Vector3(pos.x+gauss()*0.3,0,pos.z+gauss()*0.3);p.y=groundAt(p.x,p.z,pos.y+0.5)+0.06;m.position.copy(p);m.rotation.y=Math.random()*Math.PI*2;scene.add(m);
+  G.drops.push({w,pos:p,mesh:m,t:G.t})}
+function nearestDrop(pos,r,primaryOnly){let best=null,bd=r;for(const d of G.drops){if(primaryOnly&&d.w.def.slot!==1)continue;const k=Math.hypot(d.pos.x-pos.x,d.pos.z-pos.z);if(k<bd&&Math.abs(d.pos.y-pos.y)<1.4){bd=k;best=d}}return best}
+function pickup(a,d){const w=d.w,slot=w.def.slot,old=a.weapons[slot];G.drops.splice(G.drops.indexOf(d),1);scene.remove(d.mesh);
+  a.weapons[slot]=w;if(old&&old.def.mag)spawnDrop(old,a.pos);switchTo(a,slot,true);AFX.play('reload',a.isPlayer?null:a.pos,0.6);if(a.isPlayer){toast(`Recogiste ${w.def.name}`);buzz(20)}return true}
+function tryPickup(P){const d=nearestDrop(P.pos,1.7,false);return d?pickup(P,d):false}
+function canUseBomb(P){const B=G.bomb;if(!P.alive||G.state==='post')return false;
+  if(P.side==='T'&&B.state==='carried'&&B.carrier===P&&G.state==='live')return!!siteAt(P.pos.x,P.pos.z);
+  if(P.side==='CT'&&B.state==='planted')return Math.hypot(P.pos.x-B.pos.x,P.pos.z-B.pos.z)<1.6;return false}
+function updateDrops(dt){for(const d of G.drops){d.mesh.rotation.y+=dt*0.8;d.mesh.position.y=d.pos.y+Math.sin((G.t-d.t)*3)*0.03+0.03}}
 
 /* ================= COMPRAS ================= */
 function inBuyZone(a){const r=world.m.def.spawn[a.side];return a.pos.x>r[0]-3&&a.pos.x<r[0]+r[2]+3&&a.pos.z>r[1]-3&&a.pos.z<r[1]+r[3]+3}
@@ -1364,6 +1383,7 @@ function roamSpot(b){const E=b.side==='T'?world.m.spawnCT:world.m.spawnT;const t
 function botObjective(b){
   const B=G.bomb,m=world.m,live=G.state==='live';
   if(!live)return;
+  if(!b.weapons[1]&&!b.planting&&!b.defusing){const d=nearestDrop(b.pos,9,true);if(d){setGoal(b,d.pos);return}}
   if(b.side==='T'&&b.via&&B.state!=='planted'&&B.state!=='dropped'){if(Math.hypot(b.pos.x-b.via.x,b.pos.z-b.via.z)<2.2)b.via=null;else{setGoal(b,b.via);return}}
   if(G.mode==='elim'){if(!b.holdSpot||Math.hypot(b.pos.x-b.holdSpot.x,b.pos.z-b.holdSpot.z)<1.5||G.t>(b.roamT||0)){b.holdSpot=roamSpot(b);b.roamT=G.t+rand(7,14)}setGoal(b,b.holdSpot);return}
   if(b.side==='T'){
@@ -1423,6 +1443,7 @@ function botUpdate(b,dt){
   // atasco
   if(wx||wz){b.stuckT+=dt;if(b.stuckT>1.2){if(b.pos.distanceTo(b.lastPos)<0.35){b.goalKey=null;b.path=null;b.vel.set(gauss()*3,0,gauss()*3);if(b.goal)setGoal(b,b.goal.clone().add(new THREE.Vector3(gauss()*2,0,gauss()*2)))}b.stuckT=0;b.lastPos.copy(b.pos)}}
   // plantar / desactivar
+  if(!b.weapons[1]&&G.drops.length){const d=nearestDrop(b.pos,1.0,true);if(d){pickup(b,d);b.goalKey=null}}
   for(const f of G.fires){const dx=b.pos.x-f.pos.x,dz=b.pos.z-f.pos.z,d=Math.hypot(dx,dz);if(d<f.r+0.5&&d>0.01){wx=dx/d;wz=dz/d;spd=5;break}}
   if(G.t<(b.blindUntil||0)&&!b.planting&&!b.defusing){b.yaw+=dt*1.5}
   if(b.planting){wx=wz=0;wantCrouch=true;if(G.t-b.planting>3.2&&G.bomb.state==='carried'&&G.bomb.carrier===b&&G.state==='live'){plantBomb(b);b.planting=0}else if(G.bomb.carrier!==b)b.planting=0;if(Math.floor(G.t*4)!==Math.floor((G.t-dt)*4))AFX.play('plant',b.pos,0.6)}
@@ -1544,31 +1565,34 @@ function pollGamepad(dt){
     if(prs(0)&&GP.focus){buzz(10);if(GP.focus.disabled)AFX.play('deny');else GP.focus.click()}
     if(prs(1)){if(ui.id==='buy')closeBuy();else if(ui.id==='pause')togglePause(false)}
     if(prs(9)){if(ui.id==='menu')startGame();else if(ui.id==='pause')togglePause(false);else if(ui.id==='buy')closeBuy()}
+    if(prs(8)&&ui.id==='buy')closeBuy();
     save();return}
   if(GP.focus){GP.focus.classList.remove('gpfocus');GP.focus=null}
   if(!G.running){save();return}
   const P=G.player;
-  const [lx,ly]=dzone(ax(0),ax(1),0.16);GP.mx=lx;GP.mz=ly;
+  let [lx,ly]=dzone(ax(0),ax(1),0.16);lx+=(btn(15)?1:0)-(btn(14)?1:0);ly+=(btn(13)?1:0)-(btn(12)?1:0);const lm=Math.hypot(lx,ly);if(lm>1){lx/=lm;ly/=lm}GP.mx=lx;GP.mz=ly;
   let [rx,ry,rm]=dzone(ax(2),ax(3),0.12);const curve=rm?Math.pow(rm,1.6)/rm:0;rx*=curve;ry*=curve;GP.lookMag=rm;
   GP.accel=rm>0.93?Math.min(1,GP.accel+dt*2.2):Math.max(0,GP.accel-dt*6);
   const sp=settings.gsens*3.1*(1+GP.accel*0.8)*(P&&P.alive?zoomFov(P)/settings.fov:1)*(G.onTarget?0.55:1);
   GP.look[0]+=rx*sp*dt;GP.look[1]+=ry*sp*dt*0.8;
-  if(!P.alive){GP.look[0]=GP.look[1]=0;GP.fire=GP.jump=GP.crouch=GP.use=false;if(prs(3)||prs(0)||prs(5))specNext(1);if(prs(4))specNext(-1);if(prs(14))toggleCam();if(prs(9))togglePause();const sb=btn(8)||btn(17);if(sb!==GP.sb){showScore(sb);GP.sb=sb}save();return}
-  const r2=p.buttons[7]?p.buttons[7].value>0.3||p.buttons[7].pressed:false;GP.fire=r2;if(r2&&!GP.prevFire)firePressed=true;GP.prevFire=r2;
+  if(!P.alive){GP.look[0]=GP.look[1]=0;GP.fire=GP.jump=GP.crouch=GP.use=false;GP.mx=GP.mz=0;
+    if(prs(3)||prs(0)||prs(15))specNext(1);if(prs(4)||prs(14))specNext(-1);if(prs(11))toggleCam();if(prs(9))togglePause();if(btn(17)!==GP.sb){showScore(btn(17));GP.sb=btn(17)}save();return}
+  // Disparo: □ o R2
+  const r2=p.buttons[7]?p.buttons[7].value>0.3||p.buttons[7].pressed:false;const fireBtn=r2||btn(2);GP.fire=fireBtn;if(fireBtn&&!GP.prevFire)firePressed=true;GP.prevFire=fireBtn;
+  // Apuntar: L2
   const l2=p.buttons[6]?p.buttons[6].value>0.3||p.buttons[6].pressed:false;
   if(P.w.def.scope){if(l2&&!GP.l2)scopeToggle()}else if(l2!==GP.l2)setAds(P,l2);GP.l2=l2;
-  GP.jump=btn(0);GP.crouch=btn(1);GP.use=btn(13);
-  if(prs(2))startReload(P);
-  if(prs(3))nextWeapon(P);
-  if(prs(4)&&P.weapons[P.last])switchTo(P,P.last);
-  if(prs(5)){if(P.cur===4)cycleNade(P);else switchTo(P,4)}
-  if(prs(12))toggleBuy();
-  if(prs(14))toggleCam();
-  if(prs(15))switchTo(P,3);
+  // ✕ saltar, ◯ agacharse
+  GP.jump=btn(0);GP.crouch=btn(1);
+  // △: plantar/desactivar (mantener) si corresponde; si no, recoger arma o cambiar arma
+  if(canUseBomb(P)){GP.use=btn(3)}else{GP.use=false;if(prs(3)){if(!tryPickup(P))nextWeapon(P)}}
+  if(prs(5))startReload(P);
+  if(prs(4)){if(P.cur===4)cycleNade(P);else switchTo(P,4)}
+  if(prs(8))toggleBuy();
+  if(prs(11))toggleCam();
   if(prs(10)){GP.walk=!GP.walk;toast(GP.walk?'Caminar en silencio':'Correr')}
-  if(prs(11)&&P.w.def.scope)scopeToggle();
   if(prs(9))togglePause();
-  const sb=btn(8)||btn(17);if(sb!==GP.sb){showScore(sb);GP.sb=sb}
+  if(btn(17)!==GP.sb){showScore(btn(17));GP.sb=btn(17)}
   save();
 }
 
@@ -1606,14 +1630,17 @@ function updatePlayer(dt){
   if(P.side==='T'&&B.state==='carried'&&B.carrier===P&&G.state==='live'){
     const st=siteAt(P.pos.x,P.pos.z);
     if(st){if(use&&P.onGround){if(!G.planting)G.planting=G.t;const k=(G.t-G.planting)/3.2;setProgress(k);if(Math.floor(G.t*4)!==Math.floor((G.t-dt)*4))AFX.play('plant');if(k>=1){plantBomb(P);G.planting=0;setProgress(-1)}}
-      else{G.planting=0;setProgress(-1);prompt=isTouch?`Mantén USAR para plantar en ${st}`:`Mantén E para plantar en ${st}`}}
+      else{G.planting=0;setProgress(-1);prompt=G.inputMode==='gamepad'?`Mantén △ para plantar en ${st}`:isTouch?`Mantén USAR para plantar en ${st}`:`Mantén E para plantar en ${st}`}}
     else{G.planting=0;setProgress(-1)}}
   else if(P.side==='CT'&&B.state==='planted'&&G.state!=='post'){
     const d=Math.hypot(P.pos.x-B.pos.x,P.pos.z-B.pos.z);
     if(d<1.6&&(!B.defuser||B.defuser===P||!B.defuser.alive)){if(use){if(!G.defusing){G.defusing=G.t;B.defuser=P}const need=P.kit?5:10;const k=(G.t-G.defusing)/need;B.defuseP=k;setProgress(k);if(k>=1){defused(P);setProgress(-1)}}
-      else{if(B.defuser===P){B.defuser=null}G.defusing=0;setProgress(-1);prompt=(isTouch?'Mantén USAR':'Mantén E')+' para desactivar'+(P.kit?' (kit)':'')}}
+      else{if(B.defuser===P){B.defuser=null}G.defusing=0;setProgress(-1);prompt=(G.inputMode==='gamepad'?'Mantén △':isTouch?'Mantén USAR':'Mantén E')+' para desactivar'+(P.kit?' (kit)':'')}}
     else{if(B.defuser===P)B.defuser=null;G.defusing=0;setProgress(-1)}}
   else{G.planting=0;G.defusing=0;setProgress(-1)}
+  if(!canUseBomb(P)){if(use&&!G.usePrev&&G.inputMode!=='gamepad')tryPickup(P);
+    if(!prompt){const d=nearestDrop(P.pos,1.7,false);if(d)prompt=`${G.inputMode==='gamepad'?'△':isTouch?'USAR':'E'} · recoger ${d.w.def.name}`}}
+  G.usePrev=use;
   setPrompt(prompt);
   // los aliados del jugador marcan rivales en el radar
   if(Math.floor(G.t*5)!==Math.floor((G.t-dt)*5)){eyeOf(P,_o);for(const e of G.actors){if(!e.alive||e.side===P.side)continue;const dx=e.pos.x-P.pos.x,dz=e.pos.z-P.pos.z;if(Math.abs(angWrap(Math.atan2(-dx,-dz)-P.yaw))<1.2&&canSee(_o,chestOf(e,_v2)))G.spotted[e.id]=G.t}}
@@ -1714,7 +1741,7 @@ function updateHUD(dt){
   setTxt('ammo',d.mag?`${w.mag}<small> / ${w.res}</small>`:d.type==='grenade'?`×${(src.nades||{})[w.id]||0}`:'');
   setTxt('slots',[1,2,3].map(s=>src.weapons[s]?(s===src.cur?`[${s}]`:s):'·').join(' ')+' '+(src.weapons[4]?(src.cur===4?'[4]':'4'):'·')+' '+NADES.filter(k=>(src.nades||{})[k]>0).map(k=>({he:'HE',flash:'FL',smoke:'HU',molotov:'MO'})[k]+(src.nades[k]>1?'×'+src.nades[k]:'')).join(' '));
   $('#bombIcon').classList.toggle('hidden',!(G.bomb.state==='carried'&&G.bomb.carrier===src));
-  $('#specLabel').classList.toggle('hidden',P.alive);if(!P.alive)setTxt('specLabel',G.killcam&&G.t-G.killcam.t<2.6?'Repetición de tu muerte':G.spectating?`Observando a ${esc(G.spectating.name)} · ${G.inputMode==='gamepad'?'△ cambia · ← cámara':isTouch?'toca para cambiar · CÁM':'Espacio cambia · V cámara'}`:'Has muerto');
+  $('#specLabel').classList.toggle('hidden',P.alive);if(!P.alive)setTxt('specLabel',G.killcam&&G.t-G.killcam.t<2.6?'Repetición de tu muerte':G.spectating?`Observando a ${esc(G.spectating.name)} · ${G.inputMode==='gamepad'?'△ cambia · R3 cámara':isTouch?'toca para cambiar · CÁM':'Espacio cambia · V cámara'}`:'Has muerto');
   // mira dinámica
   if(P.alive&&(++G.xTick)%3===0){if(camIs3P())_xo.copy(camera.position);else eyeOf(P,_xo);dirFrom(P.yaw+P.punchY,P.pitch+P.punchP*0.5,_xd);const r=traceShot(P,_xo,_xd,90);G.onTarget=!!r.actor;computeAssist(P)}else if(!P.alive){G.onTarget=false;G.assistDY=G.assistDP=0}
   $('#hud').classList.toggle('killcam',!P.alive&&!!G.killcam&&G.t-G.killcam.t<2.6);$('#cross').classList.toggle('enemy',!!G.onTarget);$('#cross').classList.toggle('ads',!!P.ads);
@@ -1791,7 +1818,7 @@ function updateGame(dt){
   // separación entre jugadores
   const al=_alive;al.length=0;for(const a of G.actors)if(a.alive)al.push(a);for(let i=0;i<al.length;i++)for(let j=i+1;j<al.length;j++){const a=al[i],b=al[j],dx=b.pos.x-a.pos.x,dz=b.pos.z-a.pos.z,d=Math.hypot(dx,dz);
     if(d<0.62&&d>0.0001&&Math.abs(a.pos.y-b.pos.y)<1.5){const p=(0.62-d)/2,q=p*0.8;moveXZ(a,-dx/d*p-dz/d*q,-dz/d*p+dx/d*q);moveXZ(b,dx/d*p+dz/d*q,dz/d*p-dx/d*q)}}
-  updateBomb(dt);updateNades(dt);updateFX(dt);
+  updateBomb(dt);updateNades(dt);updateFX(dt);updateDrops(dt);
   for(const a of G.actors)animModel(a,dt);
   if(G.state==='live'){let t=0,ct=0;for(const a of al)if(a.side==='T')t++;else ct++;
     if(ct===0)endRound('T','eliminados');else if(t===0&&G.bomb.state!=='planted')endRound('CT','eliminados')}
@@ -1861,6 +1888,6 @@ addEventListener('orientationchange',()=>setTimeout(onResize,350));
 /* ================= INICIO ================= */
 applyQuality();setupMenu();setupTouch();buildWorld(settings.map);requestAnimationFrame(frame);
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.Capacitor){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
-window.__vs={G,settings,updateGame,world,startGame,buy,newMatch,fireP:fire,WPN,THREE,canSee,renderer,scene,camera,DYN,GP,updateCamera,toggleCam,hurt};
+window.__vs={G,settings,updateGame,world,startGame,buy,newMatch,fireP:fire,WPN,THREE,canSee,renderer,scene,camera,DYN,GP,updateCamera,toggleCam,hurt,spawnDrop};
 </script>
 </body></html>
