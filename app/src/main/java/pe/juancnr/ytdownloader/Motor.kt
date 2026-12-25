@@ -242,7 +242,7 @@ object Motor {
             val soloVideo = f.third.texto("acodec") == "none"
             val b = peso(f.third)
             Calidad(l.maxOf { it.second }, if (nominal > 0) "${nominal}p" else "Original", if (b == 0L) 0 else b + if (soloVideo) bytesAudio else 0)
-        }.sortedByDescending { it.res }.let { c -> if (c.size > 1) c.filter { it.res == 0 || it.res >= 240 }.ifEmpty { c } else c }
+        }.sortedByDescending { it.res }.let { c -> c.filter { it.res >= 240 }.ifEmpty { c } }
 
         // Subtítulos en español: primero los escritos por el autor, luego los automáticos
         fun claveEs(k: String): String? {
@@ -326,7 +326,7 @@ object Motor {
             val codec = if (t.contenedor == "webm") "vcodec:vp9,acodec:opus" else "vcodec:h264,fps,acodec:aac"
             r.addOption("-f", f)
                 .addOption("-S", if (t.res > 0) "res:${t.res},$codec" else "res,$codec")
-                .addOption("--merge-output-format", if (t.contenedor == "mkv") "mkv" else "${t.contenedor}/mkv")
+                .addOption("--merge-output-format", when (t.contenedor) { "webm" -> "webm/mkv"; else -> t.contenedor })
                 // Cambia solo el envase, sin volver a codificar
                 .addOption("--remux-video", "flv>mp4/ts>mp4/m4v>mp4/3gp>mp4")
             if (t.subtitulos.isNotBlank()) {
