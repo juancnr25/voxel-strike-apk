@@ -15,10 +15,11 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1) + 310
-        versionName = "3.1." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
+        versionName = "4.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
 
-        // El Xiaomi 12 es ARM64: solo empaquetamos esa arquitectura (APK más liviano)
-        ndk { abiFilters += listOf("arm64-v8a") }
+        // El Xiaomi 12 es ARM64: solo empaquetamos esa arquitectura (APK más liviano).
+        // -Pemulador compila para el emulador x86_64 donde se hacen las pruebas.
+        ndk { abiFilters += if (project.hasProperty("emulador")) listOf("x86_64") else listOf("arm64-v8a") }
     }
 
     signingConfigs {
@@ -74,4 +75,9 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
+
+    implementation("io.coil-kt:coil-compose:2.7.0")
+    implementation("io.coil-kt:coil-video:2.7.0")
+    implementation("androidx.media3:media3-exoplayer:1.5.1")
+    implementation("androidx.media3:media3-ui:1.5.1")
 }

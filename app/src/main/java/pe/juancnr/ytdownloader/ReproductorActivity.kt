@@ -1,0 +1,138 @@
+package pe.juancnr.ytdownloader
+
+import android.app.PictureInPictureParams
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.os.Build
+import android.os.Bundle
+import android.util.Rational
+import android.view.View
+import android.view.WindowManager
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import androidx.annotation.OptIn
+import androidx.core.net.toUri
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.VideoSize
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
+import java.io.File
+
+/** Reproductor propio: recuerda dónde quedaste, muestra los subtítulos y sigue en ventana flotante. */
+@OptIn(UnstableApi::class)
+class ReproductorActivity : ComponentActivity() {
+    private var player: ExoPlayer? = null
+    private lateinit var vista: PlayerView
+    private lateinit var cabecera: View
+    private var tarea: Tarea? = null
+    private val posiciones by lazy { getSharedPreferences("posiciones", Context.MODE_PRIVATE) }
+    private var proporcion = Rational(16, 9)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
+        super.onCreate(savedInstanceState)
+        val t = Cola.buscar(intent.getStringExtra("id").orEmpty())?.takeIf { File(it.archivo).exists() }
+        if (t == null) {
+            Toast.makeText(this, "Ese archivo ya no está en el celular", Toast.LENGTH_SHORT).show()
+            finish(); return
+        }
+        tarea = t
+        setContentView(R.layout.reproductor)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        vista = findViewById(R.id.vista); cabecera = findViewById(R.id.cabecera)
+        findViewById<TextView>(R.id.titulo).text = t.nombreVisible
+        findViewById<View>(R.id.cerrar).setOnClickListener { finish() }
+        findViewById<View>(R.id.compartir).setOnClickListener { startActivity(Compartir.intento(this, t)) }
+        ViewCompat.setOnApplyWindowInsetsListener(cabecera) { v, i ->
+            val b = i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            v.setPadding(b.left, b.top, b.right, 0); i
+        }
+        val barras = WindowCompat.getInsetsController(window, window.decorView)
+        barras.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+
+        val p = ExoPlayer.Builder(this).setSeekBackIncrementMs(10_000).setSeekForwardIncrementMs(10_000).build()
+        player = p
+        p.setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(if (t.tipo == Tipo.AUDIO) C.AUDIO_CONTENT_TYPE_MUSIC else C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
+        p.setHandleAudioBecomingNoisy(true)
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setPreferredTextLanguage("es").build()
+        p.addListener(object : Player.Listener {
+            override fun onVideoSizeChanged(s: VideoSize) {
+                if (s.width > 0 && s.height > 0) {
+                    val r = (s.width.toFloat() / s.height).coerceIn(.42f, 2.39f)
+                    proporcion = Rational((r * 1000).toInt(), 1000); parametrosPip()
+                }
+            }
+            override fun onIsPlayingChanged(j: Boolean) = parametrosPip()
+            override fun onPlayerError(e: PlaybackException) {
+                Registro.anotar("Reproductor: ${e.errorCodeName}")
+                Toast.makeText(this@ReproductorActivity, "Este celular no reproduce ese formato aquí. Prueba con otra app.", Toast.LENGTH_LONG).show()
+                Compartir.abrirCon(this@ReproductorActivity, t); finish()
+            }
+        })
+        vista.player = p
+        vista.setShowSubtitleButton(true)
+        vista.setShowNextButton(false); vista.setShowPreviousButton(false)
+        vista.controllerAutoShow = true
+        vista.controllerHideOnTouch = true
+        if (t.tipo == Tipo.AUDIO) {
+            vista.controllerShowTimeoutMs = 0
+            if (t.miniaturaLocal.isNotBlank()) vista.defaultArtwork = android.graphics.drawable.Drawable.createFromPath(t.miniaturaLocal)
+        }
+        vista.setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { v ->
+            cabecera.visibility = v
+            if (v == View.VISIBLE) barras.show(WindowInsetsCompat.Type.systemBars()) else barras.hide(WindowInsetsCompat.Type.systemBars())
+        })
+        p.setMediaItem(MediaItem.fromUri(File(t.archivo).toUri()))
+        posiciones.getLong(t.id, 0L).takeIf { it > 5_000 }?.let { p.seekTo(it) }
+        p.prepare(); p.play()
+    }
+
+    private val puedePip get() = tarea?.tipo == Tipo.VIDEO && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+
+    private fun parametrosPip() {
+        if (!puedePip) return
+        val b = PictureInPictureParams.Builder().setAspectRatio(proporcion)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) b.setAutoEnterEnabled(player?.isPlaying == true)
+        runCatching { setPictureInPictureParams(b.build()) }
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && puedePip && player?.isPlaying == true)
+            runCatching { enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(proporcion).build()) }
+    }
+
+    override fun onPictureInPictureModeChanged(enPip: Boolean, c: Configuration) {
+        super.onPictureInPictureModeChanged(enPip, c)
+        vista.useController = !enPip
+        if (enPip) cabecera.visibility = View.GONE
+    }
+
+    override fun onStop() {
+        super.onStop()
+        val p = player ?: return; val t = tarea ?: return
+        val casiFin = p.duration > 0 && p.currentPosition > p.duration - 8_000
+        posiciones.edit().putLong(t.id, if (casiFin) 0 else p.currentPosition).apply()
+        p.pause()
+    }
+
+    override fun onDestroy() { player?.release(); player = null; super.onDestroy() }
+
+    companion object {
+        fun intento(ctx: Context, t: Tarea): Intent = Intent(ctx, ReproductorActivity::class.java).putExtra("id", t.id)
+    }
+}
