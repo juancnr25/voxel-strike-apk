@@ -6,3 +6,4 @@ local.properties
 __pycache__/
 salida/
 bajados/
+app/src/main/res/raw/ytdlp

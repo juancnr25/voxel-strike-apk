@@ -25,6 +25,11 @@ jobs:
         run: |
           mkdir -p app/src/main/jniLibs/x86_64
           curl -fsSL -o app/src/main/jniLibs/x86_64/libqjs.so https://raw.githubusercontent.com/yausername/youtubedl-android/master/library/src/main/jniLibs/x86_64/libqjs.so
+      - name: Motor yt-dlp del día dentro del APK
+        run: |
+          mkdir -p app/src/main/res/raw
+          curl -fsSL --retry 3 -o app/src/main/res/raw/ytdlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp
+          test $(stat -c %s app/src/main/res/raw/ytdlp) -gt 1000000
       - name: Compilar
         run: gradle assembleDebug -Pemulador --no-daemon --stacktrace
       - name: Activar KVM

@@ -59,6 +59,10 @@ object Ajustes {
             .putBoolean("nightly", n.nightly).apply()
     }
 
+    var motorVersion: String
+        get() = sp.getString("motorVersion", "")!!
+        set(v) = sp.edit().putString("motorVersion", v).apply()
+
     var motorRevisado: Long
         get() = sp.getLong("motorRevisado", 0)
         set(v) = sp.edit().putLong("motorRevisado", v).apply()

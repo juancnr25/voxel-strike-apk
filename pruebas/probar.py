@@ -65,7 +65,7 @@ adb("logcat", "-c")
 sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(2.5); foto("inicio")
 f = time.time() + 120
 while time.time() < f and "QuickJS" not in registro(): time.sleep(2)
-di("Motor:", registro().strip().split("\n")[-1]); time.sleep(1); foto("inicio-listo")
+di("Registro inicial:", registro()[-900:]); di("Motor:", registro().strip().split("\n")[-1]); time.sleep(1); foto("inicio-listo")
 
 def ciclo(nombre, url, antes=lambda: None, listo=240, fotos=(2, 6), pausa=False):
     di("==", nombre, url)
@@ -73,7 +73,7 @@ def ciclo(nombre, url, antes=lambda: None, listo=240, fotos=(2, 6), pausa=False)
     r = esperar(r"^(Descargar .+|Reintentar)$", 120)
     di("  tras leer:", textos()); foto(nombre + "-leido")
     if not r or r == "Reintentar":
-        if buscar("Ver detalle"): tocar("Ver detalle"); foto(nombre + "-detalle"); di("  detalle:", textos())
+        if buscar("^Ver detalle$"): tocar("^Ver detalle$"); foto(nombre + "-detalle"); di("  detalle:", textos())
         tocar("Usar otro link"); return False
     antes(); foto(nombre + "-elegido")
     tocar(r"^Descargar .*(MB|GB|KB|\d+p|MP3|MP4|M4A|OPUS|videos?|audios?)")
@@ -103,6 +103,13 @@ casos["tedaudio"] = ciclo("tedaudio", "https://www.ted.com/talks/julian_treasure
 casos["tiktok"] = ciclo("tiktok", "https://www.tiktok.com/@scout2015/video/6718335390845095173", listo=90, fotos=(2,))
 casos["youtube"] = ciclo("youtube", "https://www.youtube.com/watch?v=aqz-KE-bpKQ", listo=200, fotos=(3, 5))
 sondear("  sonda")
+di("== varias a la vez")
+sh("input keyevent 4")
+compartir("https://archive.org/details/ElephantsDream"); esperar("^Descargar 2 videos", 60); time.sleep(1); foto("lista"); tocar("^Descargar 2 videos"); time.sleep(1)
+compartir("https://archive.org/details/BigBuckBunny_124"); esperar("^Descargar 720p", 60); tocar("^Descargar 720p"); time.sleep(9); foto("cola"); di("  ", textos())
+sh("cmd statusbar expand-notifications"); time.sleep(1.5); foto("notificacion-avance"); sh("cmd statusbar collapse"); time.sleep(1)
+for _ in range(3): tocar("^Quitar$", 6); time.sleep(1.5)
+di("  ", textos())
 sh("cmd statusbar expand-notifications"); time.sleep(1.5); foto("notificaciones"); sh("cmd statusbar collapse"); time.sleep(1)
 tocar("^Archivos$"); time.sleep(1.8); foto("archivos"); di("archivos:", textos())
 if tocar("^Opciones de"): time.sleep(.8); foto("menu"); tocar("^Borrar$"); time.sleep(.5); foto("menu-borrar"); tocar("^Conservar$"); sh("input keyevent 4"); time.sleep(1)

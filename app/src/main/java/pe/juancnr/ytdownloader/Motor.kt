@@ -15,6 +15,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 
 enum class FaseMotor { PREPARANDO, ACTUALIZANDO, LISTO, FALLA }
 
@@ -62,52 +64,80 @@ object Motor {
             return
         }
         val semana = 7L * 24 * 3600 * 1000
-        val version = YoutubeDL.getInstance().version(app)
-        if (version == null || System.currentTimeMillis() - Ajustes.motorRevisado > semana) {
-            _e.value = EstadoMotor(FaseMotor.ACTUALIZANDO, version.orEmpty())
-            val trabajo = alcance.async { runCatching { YoutubeDL.getInstance().updateYoutubeDL(app, canal()) } }
+        if (Ajustes.motorVersion.isBlank()) Ajustes.motorVersion = YoutubeDL.getInstance().version(app) ?: preguntarVersion()
+        if (System.currentTimeMillis() - Ajustes.motorRevisado > semana) {
+            _e.value = EstadoMotor(FaseMotor.ACTUALIZANDO, Ajustes.motorVersion)
+            val trabajo = alcance.async { runCatching { instalarUltima() } }
             // Con internet lento no se bloquea la app: sigue con la versión que ya tiene
             val r = withTimeoutOrNull(45_000) { trabajo.await() }
-            if (r?.isSuccess == true) Ajustes.motorRevisado = System.currentTimeMillis()
-            else Registro.anotar("Revisión del motor: ${r?.exceptionOrNull()?.message ?: "sin respuesta en 45 s"}")
+            if (r?.isSuccess != true) Registro.anotar("Revisión del motor: ${r?.exceptionOrNull() ?: "sin respuesta en 45 s"}")
         }
-        _e.value = EstadoMotor(FaseMotor.LISTO, leerVersion())
+        _e.value = EstadoMotor(FaseMotor.LISTO, Ajustes.motorVersion)
         Registro.anotar("yt-dlp ${_e.value.version}, QuickJS ${qjs().exists()}, ffmpeg ${File(binDir, "libffmpeg.so").exists()}")
         listo.complete(Unit)
     }
 
     suspend fun esperar() = listo.await()
 
-    private fun canal() = if (Ajustes.actual.nightly) YoutubeDL.UpdateChannel.NIGHTLY else YoutubeDL.UpdateChannel.STABLE
     private fun qjs() = File(binDir, "libqjs.so")
 
-    private fun leerVersion(): String = YoutubeDL.getInstance().version(app) ?: runCatching {
-        YoutubeDL.getInstance().execute(YoutubeDLRequest(emptyList<String>()).addOption("--version"), null, false, null)
-            .out.trim().lines().last()
+    private fun preguntarVersion(): String = runCatching {
+        YoutubeDL.getInstance().execute(YoutubeDLRequest(emptyList<String>()).addOption("--version"), null, false, null).out.trim().lines().last()
     }.getOrDefault("incluida")
+
+    /**
+     * Instala la última versión de yt-dlp si es distinta de la que hay. Pregunta por la página de
+     * publicaciones y no por la API de GitHub, que corta a quienes comparten IP con otros usuarios.
+     */
+    private fun instalarUltima() {
+        val repo = if (Ajustes.actual.nightly) "yt-dlp/yt-dlp-nightly-builds" else "yt-dlp/yt-dlp"
+        val c = URL("https://github.com/$repo/releases/latest").openConnection() as HttpURLConnection
+        c.instanceFollowRedirects = false; c.connectTimeout = 10_000; c.readTimeout = 15_000
+        val version = try { c.getHeaderField("Location").orEmpty().substringAfter("/tag/", "") } finally { c.disconnect() }
+        if (version.isBlank()) throw java.io.IOException("GitHub no informó la última versión")
+        if (version != Ajustes.motorVersion) {
+            val dir = File(File(app.noBackupFilesDir, YoutubeDL.baseName), YoutubeDL.ytdlpDirName).apply { mkdirs() }
+            val nuevo = File(dir, "yt-dlp.nuevo")
+            val d = URL("https://github.com/$repo/releases/download/$version/yt-dlp").openConnection() as HttpURLConnection
+            d.connectTimeout = 10_000; d.readTimeout = 20_000
+            try {
+                val total = d.contentLengthLong
+                d.inputStream.use { e -> nuevo.outputStream().use { e.copyTo(it) } }
+                if (nuevo.length() < 1_000_000 || (total > 0 && nuevo.length() != total)) throw java.io.IOException("la descarga del motor llegó incompleta")
+                if (!nuevo.renameTo(File(dir, "yt-dlp"))) throw java.io.IOException("no se pudo instalar el motor")
+            } finally { d.disconnect(); nuevo.delete() }
+            Registro.anotar("Motor: ${Ajustes.motorVersion} → $version")
+            Ajustes.motorVersion = version
+        }
+        Ajustes.motorRevisado = System.currentTimeMillis()
+    }
 
     /** Devuelve el texto que se muestra al terminar. Bloquea: llamar desde un hilo de fondo. */
     fun actualizar(): String {
-        val antes = _e.value.version
+        val antes = Ajustes.motorVersion
         _e.value = _e.value.copy(fase = FaseMotor.ACTUALIZANDO)
         return try {
-            YoutubeDL.getInstance().updateYoutubeDL(app, canal())
-            Ajustes.motorRevisado = System.currentTimeMillis()
-            val v = leerVersion()
+            instalarUltima()
+            val v = Ajustes.motorVersion
             _e.value = EstadoMotor(FaseMotor.LISTO, v)
-            Registro.anotar("Motor: $antes → $v")
             if (v == antes) "El motor ya estaba al día" else "Motor actualizado a $v"
         } catch (e: Exception) {
             _e.value = _e.value.copy(fase = FaseMotor.LISTO)
-            Registro.anotar("Actualizar motor: ${e.cause?.message ?: e.message}")
+            Registro.anotar("Actualizar motor: $e")
             "No se pudo actualizar. Revisa tu conexión."
         }
     }
 
+    /** Días desde que salió la versión instalada; los sitios cambian y un motor viejo deja de entenderlos. */
+    private fun edadDias(): Long = runCatching {
+        val (a, m, d) = Ajustes.motorVersion.split('.').map { it.toInt() }
+        java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.of(a, m, d), java.time.LocalDate.now())
+    }.getOrDefault(0)
+
     /** Qué componentes ve yt-dlp de verdad: sirve para saber si puede con los desafíos de YouTube. */
     fun diagnostico() {
         val out = try {
-            YoutubeDL.getInstance().execute(base("").addOption("-v"), "diagnostico", true, null).out
+            YoutubeDL.getInstance().execute(base("").addOption("-v"), "diagnostico", false, null).out
         } catch (e: Exception) { e.message.orEmpty() }
         out.lines().filter { l -> listOf("yt-dlp version", "exe versions", "JS runtimes", "Optional libraries", "Plugin").any { it in l } }
             .forEach { Registro.anotar(it.removePrefix("[debug] ")) }
@@ -397,6 +427,7 @@ object Motor {
             hay("not a bot") -> "YouTube pide comprobar que no eres un robot. Reintenta en unos minutos o carga tus cookies en Ajustes."
             hay("private video", "members-only", "login", "log in", "sign in", "cookies", "age-restricted", "registered users") ->
                 "Ese contenido pide iniciar sesión. Carga tus cookies en Ajustes y reintenta."
+            edadDias() > 45 && !hay("404", "removed", "geo") -> "El sitio cambió y tu motor es antiguo (${Ajustes.motorVersion}). Actualízalo en Ajustes y reintenta."
             hay("unsupported url") -> "La app no reconoce un video en ese link."
             hay("no video formats", "there is no video", "no video could be found", "no media found") -> "Esa publicación no tiene video."
             hay("premieres in", "will begin in", "live event") -> "Ese video todavía no empieza."
@@ -404,7 +435,7 @@ object Motor {
             hay("video unavailable", "has been removed", "404", "not available", "does not exist") -> "El video ya no está disponible."
             esBloqueo(d) -> "${if (esYouTube(url)) "YouTube" else "El sitio"} rechazó la descarga. Actualiza el motor en Ajustes y reintenta."
             hay("ffmpeg", "postprocessing", "conversion failed") -> "El video bajó, pero falló al unirlo. Prueba con otra calidad."
-            else -> "No se pudo descargar. Toca Ver detalle para saber el motivo."
+            else -> "El motor no pudo con ese link. Actualízalo en Ajustes o prueba con otro."
         }
     }
 }

@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -216,7 +217,7 @@ fun Hoja(alCerrar: () -> Unit, contenido: @Composable () -> Unit) = ModalBottomS
     onDismissRequest = alCerrar, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     containerColor = Superficie, contentColor = Marfil, scrimColor = Color(0xB3000000), shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp),
     dragHandle = { Box(Modifier.padding(top = 10.dp, bottom = 8.dp).size(36.dp, 4.dp).clip(CircleShape).background(Apagado)) },
-) { Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 10.dp)) { contenido() } }
+) { Column(Modifier.heightIn(max = (LocalConfiguration.current.screenHeightDp * .84f).dp).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 10.dp)) { contenido() } }
 
 @Composable
 fun FilaHoja(texto: String, @DrawableRes icono: Int?, color: Color = Marfil, marcado: Boolean = false, alTocar: () -> Unit) =
