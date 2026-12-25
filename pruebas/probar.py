@@ -20,8 +20,13 @@ def nodos():
         sh("rm -f /sdcard/v.xml; uiautomator dump /sdcard/v.xml", t=25)
         x = adb("exec-out", "cat /sdcard/v.xml")
         if x.startswith("<?xml"):
-            try: return [e.attrib for e in ET.fromstring(x).iter("node")]
-            except ET.ParseError: pass
+            try: l = [e.attrib for e in ET.fromstring(x).iter("node")]
+            except ET.ParseError: continue
+            # El lanzador del emulador a veces se cuelga; no tiene que ver con la app
+            w = [a for a in l if a.get("text") == "Wait"]
+            if w and any("isn't responding" in a.get("text", "") for a in l):
+                q = list(map(int, re.findall(r"\d+", w[0]["bounds"]))); sh(f"input tap {(q[0]+q[2])//2} {(q[1]+q[3])//2}"); time.sleep(2); continue
+            return l
         time.sleep(.6)
     return []
 def buscar(pat, l=None):
@@ -56,10 +61,11 @@ def sondear(tag):
             o = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height:format=duration,size:format_tags=title,artist", "-of", "compact", p], capture_output=True, text=True)
             di(tag, f, os.path.getsize(p), "|", (o.stdout + o.stderr).replace("\n", " ; "))
 
+sh("settings put global hide_error_dialogs 1; settings put secure anr_show_background 0")
+sh("settings put system font_scale 1.18; wm size 1080x2400; wm density 440"); time.sleep(25)
 apk = "app/build/outputs/apk/debug/app-debug.apk"
 di(adb("install", "-r", apk, t=300).strip())
 sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
-sh("settings put system font_scale 1.18"); sh("wm size 1080x2400"); sh("wm density 440")
 sh("settings put system user_rotation 0; settings put system accelerometer_rotation 0")
 adb("logcat", "-c")
 sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(2.5); foto("inicio")
@@ -87,7 +93,6 @@ def ciclo(nombre, url, antes=lambda: None, listo=240, fotos=(2, 6), pausa=False)
     di("  final:", r, textos()); foto(nombre + "-final"); return r == "Listo"
 
 casos = {}
-di(sh("dumpsys window | grep -iE 'navigationBars|statusBars' | head -6"))
 def corte():
     tocar("solo un fragmento"); time.sleep(.8); foto("corte-abierto")
     a = buscar("^Hasta, minutos")
@@ -118,6 +123,8 @@ if a:
     x, y = centro(a); sh(f"input tap {x} {y}"); time.sleep(3); foto("reproductor"); time.sleep(5); foto("reproductor-2")
     sh("input keyevent 3"); time.sleep(2.5); foto("pip"); sh(f"am start -n {PKG}/.MainActivity"); time.sleep(2); foto("tras-pip")
 tocar("^Ajustes$"); time.sleep(1); foto("ajustes"); sh("input swipe 540 1700 540 400 300"); time.sleep(.8); foto("ajustes-abajo")
+if tocar("^Versión de prueba$"):
+    time.sleep(1); foto("motor-actualizando"); esperar("Se actualiza solo", 90); time.sleep(1); foto("motor-prueba"); di("motor:", [t for t in textos() if "yt-dlp" in t])
 if tocar("^Registro$"): time.sleep(12); foto("registro"); sh("input keyevent 4"); time.sleep(.8)
 sh("input swipe 540 500 540 1900 300"); time.sleep(.6)
 if tocar("^Calidad preferida$"): time.sleep(.8); foto("hoja-calidad"); sh("input keyevent 4"); time.sleep(.6)
