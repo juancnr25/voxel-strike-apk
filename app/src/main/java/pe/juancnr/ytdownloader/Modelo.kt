@@ -91,6 +91,8 @@ data class Tarea(
 
 /** Una calidad que el sitio ofrece de verdad para ese video. */
 data class Calidad(val res: Int, val etiqueta: String, val bytes: Long) {
+    /** Vacío cuando el sitio no dice la resolución. */
+    val visible: String get() = etiqueta.takeIf { it != "Original" }.orEmpty()
     /** El número que ve la gente: un video de cine 1920x804 se conoce como 1080p. */
     val nominal: Int get() = etiqueta.removeSuffix("p").toIntOrNull() ?: res
 }

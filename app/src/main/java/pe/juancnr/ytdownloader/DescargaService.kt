@@ -10,7 +10,6 @@ import android.content.pm.ServiceInfo
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
-import android.media.MediaMetadataRetriever
 import android.media.MediaScannerConnection
 import android.os.Build
 import android.os.IBinder
@@ -102,10 +101,12 @@ class DescargaService : Service() {
                 }
             }
             MediaScannerConnection.scanFile(this, arrayOf(archivo.absolutePath), null, null)
-            val segundos = if (t.duracion > 0 && !t.esFragmento) t.duracion else duracionDe(archivo)
+            // Lo que dice el archivo manda: duración real y, si el sitio no la dio, su resolución
+            val (segundos, lado) = medir(archivo)
             Cola.cambiar(id) {
                 it.copy(fase = Fase.LISTA, progreso = 1f, archivo = archivo.absolutePath, bytes = archivo.length(),
-                    contenedor = archivo.extension.lowercase(), duracion = segundos, terminada = System.currentTimeMillis(), paso = "", error = "", detalle = "")
+                    contenedor = archivo.extension.lowercase(), duracion = if (segundos > 0) segundos else it.duracion,
+                    etiqueta = it.etiqueta.ifBlank { if (it.tipo == Tipo.VIDEO && lado > 0) "${lado}p" else "" }, terminada = System.currentTimeMillis(), paso = "", error = "", detalle = "")
             }
             Registro.anotar("Listo: ${archivo.name} (${pesoVisible(archivo.length())})")
             avisarFin(Cola.buscar(id) ?: return)
@@ -149,9 +150,6 @@ class DescargaService : Service() {
         }
     }
 
-    private fun duracionDe(f: File) = runCatching {
-        MediaMetadataRetriever().use { it.setDataSource(f.absolutePath); it.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)!!.toLong().div(1000).toInt() }
-    }.getOrDefault(0)
 
     // ───────────────────────── Notificaciones ─────────────────────────
 
@@ -235,9 +233,9 @@ fun conInfo(t: Tarea, i: InfoVideo): Tarea {
     val c = i.calidades.preferida(t.res)
     val audio = t.tipo == Tipo.AUDIO || !i.tieneVideo
     return t.copy(
-        titulo = i.titulo, autor = i.autor, sitio = i.sitio, miniatura = i.miniatura, duracion = i.duracion,
+        titulo = t.titulo.ifBlank { i.titulo }, autor = i.autor.ifBlank { t.autor }, sitio = i.sitio, miniatura = i.miniatura, duracion = i.duracion,
         tipo = if (audio) Tipo.AUDIO else Tipo.VIDEO,
-        res = c?.res ?: 0, etiqueta = if (audio) "" else c?.etiqueta.orEmpty(),
+        res = c?.res ?: 0, etiqueta = if (audio) "" else c?.visible.orEmpty(),
         contenedor = if (audio && t.contenedor !in Ajustes.AUDIO) p.formatoAudio else t.contenedor,
         bytes = if (audio) i.bytesAudio else c?.bytes ?: 0,
         subtitulos = if (p.subtitulos && !audio) i.subtitulos else "", subtitulosAuto = i.subtitulosAuto, completa = true,

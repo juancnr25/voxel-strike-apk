@@ -104,6 +104,15 @@ object Motor {
         }
     }
 
+    /** Qué componentes ve yt-dlp de verdad: sirve para saber si puede con los desafíos de YouTube. */
+    fun diagnostico() {
+        val out = try {
+            YoutubeDL.getInstance().execute(base("").addOption("-v"), "diagnostico", true, null).out
+        } catch (e: Exception) { e.message.orEmpty() }
+        out.lines().filter { l -> listOf("yt-dlp version", "exe versions", "JS runtimes", "Optional libraries", "Plugin").any { it in l } }
+            .forEach { Registro.anotar(it.removePrefix("[debug] ")) }
+    }
+
     fun matar(proceso: String) = YoutubeDL.getInstance().destroyProcessById(proceso)
 
     private fun base(url: String): YoutubeDLRequest {
@@ -318,6 +327,8 @@ object Motor {
             r.addOption("-f", f)
                 .addOption("-S", if (t.res > 0) "res:${t.res},$codec" else "res,$codec")
                 .addOption("--merge-output-format", if (t.contenedor == "mkv") "mkv" else "${t.contenedor}/mkv")
+                // Cambia solo el envase, sin volver a codificar
+                .addOption("--remux-video", "flv>mp4/ts>mp4/m4v>mp4/3gp>mp4")
             if (t.subtitulos.isNotBlank()) {
                 if (t.subtitulosAuto) r.addOption("--write-auto-subs")
                 r.addOption("--embed-subs").addOption("--sub-langs", t.subtitulos).addOption("--convert-subs", "srt")

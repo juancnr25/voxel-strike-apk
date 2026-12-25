@@ -92,7 +92,7 @@ object Lector {
                 listOf(Tarea(
                     id = UUID.randomUUID().toString(), url = i.url, titulo = i.titulo, autor = i.autor, sitio = i.sitio,
                     miniatura = i.miniatura, duracion = if (corte) e.hasta - e.desde else i.duracion, tipo = e.tipo,
-                    res = e.calidad?.res ?: 0, etiqueta = if (video) e.calidad?.etiqueta.orEmpty() else "",
+                    res = e.calidad?.res ?: 0, etiqueta = if (video) e.calidad?.visible.orEmpty() else "",
                     contenedor = if (video) p.formatoVideo else e.formatoAudio,
                     idiomaAudio = e.idioma,
                     subtitulos = if (video && e.subtitulos) i.subtitulos else "", subtitulosAuto = i.subtitulosAuto,

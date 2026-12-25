@@ -63,16 +63,7 @@ object Cola {
             .filter { it.isFile && it.length() > 0 && it.extension.lowercase() in medios && it.absolutePath !in conocidos }
             .map { f ->
                 val audio = f.extension.lowercase() in setOf("mp3", "m4a", "opus", "ogg", "flac")
-                var alto = 0; var seg = 0
-                runCatching {
-                    MediaMetadataRetriever().use { m ->
-                        m.setDataSource(f.absolutePath)
-                        seg = (m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L).div(1000).toInt()
-                        alto = listOfNotNull(
-                            m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull(),
-                            m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull()).minOrNull() ?: 0
-                    }
-                }
+                val (seg, alto) = medir(f)
                 Tarea(id = UUID.randomUUID().toString(), url = "", titulo = f.nameWithoutExtension, duracion = seg,
                     tipo = if (audio) Tipo.AUDIO else Tipo.VIDEO, etiqueta = if (alto > 0) "${alto}p" else "",
                     contenedor = f.extension.lowercase(), fase = Fase.LISTA, bytes = f.length(), archivo = f.absolutePath,
@@ -132,3 +123,13 @@ object Cola {
         return true
     }
 }
+
+/** Duración en segundos y lado menor en píxeles, leídos del propio archivo; 0 si no se puede. */
+fun medir(f: File): Pair<Int, Int> = runCatching {
+    MediaMetadataRetriever().use { m ->
+        m.setDataSource(f.absolutePath)
+        fun n(k: Int) = m.extractMetadata(k)?.toLongOrNull() ?: 0L
+        val lados = listOf(n(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH), n(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)).filter { it > 0 }
+        ((n(MediaMetadataRetriever.METADATA_KEY_DURATION) + 500) / 1000).toInt() to (lados.minOrNull() ?: 0L).toInt()
+    }
+}.getOrDefault(0 to 0)

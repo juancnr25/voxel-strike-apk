@@ -16,6 +16,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,9 +26,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import pe.juancnr.ytdownloader.Ajustes
 import pe.juancnr.ytdownloader.EstadoMotor
 import pe.juancnr.ytdownloader.FaseMotor
+import pe.juancnr.ytdownloader.Motor
 import pe.juancnr.ytdownloader.Preferencias
 import pe.juancnr.ytdownloader.R
 import pe.juancnr.ytdownloader.Registro
@@ -79,6 +83,7 @@ fun PantallaAjustes(p: Preferencias, motor: EstadoMotor, version: String, acc: A
         }
         HojaAbierta.REGISTRO -> Hoja(cerrar) {
             val lineas by Registro.lineas.collectAsState()
+            LaunchedEffect(Unit) { withContext(Dispatchers.IO) { if (motor.fase == FaseMotor.LISTO && Registro.lineas.value.none { "exe versions" in it }) Motor.diagnostico() } }
             Column(Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
                 Text("Registro", style = Letra.video)
                 BotonClaro("Copiar todo", Modifier.padding(vertical = 12.dp), R.drawable.i_copiar) { acc.copiar(lineas.joinToString("\n"), "Registro copiado") }

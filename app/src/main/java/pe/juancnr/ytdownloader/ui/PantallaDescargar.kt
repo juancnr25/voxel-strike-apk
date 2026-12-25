@@ -124,8 +124,9 @@ private fun BarrasDeColor(alto: Dp, leyendo: Boolean, modifier: Modifier = Modif
 
 /** Sombra para que la hora y la batería se lean sobre la imagen. */
 @Composable
-private fun BoxScope.SombraSuperior() = Spacer(Modifier.align(Alignment.TopCenter).fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars)
-    .background(Color(0x8C000000)))
+private fun BoxScope.SombraSuperior() = Column(Modifier.align(Alignment.TopCenter).fillMaxWidth().background(Brush.verticalGradient(0f to Color(0xA6000000), .5f to Color(0x80000000), 1f to Color.Transparent))) {
+    Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars)); Spacer(Modifier.height(26.dp))
+}
 
 @Composable
 private fun altoPortada(fraccion: Float): Dp = (LocalConfiguration.current.screenHeightDp * fraccion).dp
@@ -341,7 +342,7 @@ private fun EnCurso(t: Tarea, resto: List<Tarea>, acc: Acciones) = LazyColumn(Mo
         Column(Modifier.padding(horizontal = 18.dp).padding(top = 16.dp)) {
             Encabezado(t, acc)
             Text(t.nombreVisible, Modifier.padding(top = 10.dp), style = Letra.tarea, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(datoDe(t), Modifier.padding(top = 5.dp), style = Letra.apoyo, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(datoDe(t, conEstado = false), Modifier.padding(top = 5.dp), style = Letra.apoyo, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (t.fase == Fase.LISTA) Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 BotonClaro("Reproducir", Modifier.weight(1f), R.drawable.i_play) { acc.reproducir(t) }
                 BotonClaro("Compartir", Modifier.weight(1f), R.drawable.i_compartir, oscuro = true) { acc.compartir(t) }
@@ -403,13 +404,13 @@ private fun BotonDeFase(t: Tarea, acc: Acciones, fondo: Color, color: Color) {
     }
 }
 
-private fun datoDe(t: Tarea): String {
+private fun datoDe(t: Tarea, conEstado: Boolean = true): String {
     val total = pesoVisible(t.bytes)
     val peso = when {
         t.fase == Fase.LISTA || t.fase == Fase.EN_COLA -> total
         t.bajados > 0 && total.isNotBlank() -> "${pesoVisible(t.bajados)} de $total"
         else -> total
     }
-    val estado = when (t.fase) { Fase.PAUSADA -> "en pausa ${(t.progreso * 100).toInt()} %"; else -> "" }
+    val estado = if (conEstado && t.fase == Fase.PAUSADA) "en pausa" else ""
     return listOf(t.formatoVisible, peso, estado, if (t.titulo.isBlank()) hostDe(t.url) else "").filter { it.isNotBlank() }.joinToString(", ")
 }
