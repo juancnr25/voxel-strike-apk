@@ -1614,6 +1614,8 @@ class Peticion(BaseHTTPRequestHandler):
             except OSError:
                 return self.responder(404)
             return self.responder(200, b, tipo_imagen(b))
+        if boveda.abierta:
+            boveda.latido = time.time()   # pide datos de un video de Privados: sigue ahí
         if clase == "pmini":
             b = boveda.miniatura(i) if boveda.abierta else None
             return self.responder(200, b, tipo_imagen(b)) if b else self.responder(404)
@@ -1799,7 +1801,7 @@ class Servidor:
                     self.mostrar()
                 volvio = 0
             # La página avisa que sigue en Privados; si calla, se cierra
-            if boveda.abierta and time.time() - boveda.latido > 12:
+            if boveda.abierta and time.time() - boveda.latido > 5:
                 boveda.cerrar()
             ultimo = time.time()
 

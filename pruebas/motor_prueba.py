@@ -71,7 +71,7 @@ if __name__=="__main__":
     print("   intentos:",[post("abrir_clave",clave="mala")["r"] for _ in range(5)],post("abrir_clave",clave="clave123")["r"])
     j=json.load(open(pv+"llave.json")); j["hasta"]=0; json.dump(j,open(pv+"llave.json","w")); ok("abre tras esperar",post("abrir_clave",clave="clave123")["r"].get("ok")); ok("borra los fallos",json.load(open(pv+"llave.json"))["fallos"]==0)
     ok("cambia la clave",post("cambiar_clave",clave="otra")["r"]["ok"]); post("cerrar_privados"); ok("la vieja ya no",'quedan' in post("abrir_clave",clave="clave123")["r"]); ok("la nueva sí",post("abrir_clave",clave="otra")["r"].get("ok"))
-    time.sleep(14); ok("se cierra sola sin la página",not est()["bov"]["abierta"])
+    time.sleep(7); ok("se cierra sola sin la página",not est()["bov"]["abierta"])
     post("abrir_clave",clave="otra"); post("sacar",ids=ids); e=esperar(lambda e:len(e["tareas"])==4 and not e["bov"]["trabajo"],60,"sacar"); ok("vuelven idénticos",{x:hashlib.sha256(open(f+x,"rb").read()).hexdigest() for x in os.listdir(f) if os.path.isfile(f+x)}==antes); print("  ",e["aviso"],os.listdir(pv))
     # corte a mitad de un bloqueo
     post("bloquear",ids=[v["id"]]); 

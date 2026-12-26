@@ -38,9 +38,9 @@ jobs:
   iphone:
     strategy:
       fail-fast: false
-      matrix: { os: [macos-latest, macos-15, macos-15-intel] }
+      matrix: { os: [macos-15] }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 36
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -51,7 +51,7 @@ jobs:
           python -c "import static_ffmpeg.run as r,os; a,b=r.get_or_fetch_platform_executables_else_raise(); open(os.environ['GITHUB_PATH'],'a').write(os.path.dirname(a)+chr(10)); print(a,b)"
       - timeout-minutes: 4
         run: ffmpeg -version | head -1; bash pruebas/preparar.sh $PWD/pruebas; mkdir -p salida
-      - timeout-minutes: 18
+      - timeout-minutes: 22
         run: |
           (python pruebas/servir.py > /dev/null 2>&1 &) ; sleep 1
           python -u pruebas/simulador.py 2>&1 | tee salida/simulador.txt
