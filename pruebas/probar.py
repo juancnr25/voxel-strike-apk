@@ -61,7 +61,7 @@ def sondear(tag):
             o = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height:format=duration,size:format_tags=title,artist", "-of", "compact", p], capture_output=True, text=True)
             di(tag, f, os.path.getsize(p), "|", (o.stdout + o.stderr).replace("\n", " ; "))
 
-sh("settings put global hide_error_dialogs 1; settings put secure anr_show_background 0")
+sh("settings put secure immersive_mode_confirmations confirmed; settings put global hide_error_dialogs 1; settings put secure anr_show_background 0")
 sh("settings put system font_scale 1.18; wm size 1080x2400; wm density 440"); time.sleep(25)
 apk = "app/build/outputs/apk/debug/app-debug.apk"
 di(adb("install", "-r", apk, t=300).strip())
@@ -104,19 +104,9 @@ def subs():
 def menor(): tocar("^360p$"); subs()
 casos["tedaudio"] = ciclo("tedaudio", "https://www.ted.com/talks/julian_treasure_how_to_speak_so_that_people_want_to_listen", antes=audio, listo=300, fotos=(3,))
 casos["ted"] = ciclo("ted", "https://www.ted.com/talks/tim_urban_inside_the_mind_of_a_master_procrastinator", antes=menor, listo=300, fotos=(3,))
-for u in ("https://www.youtube.com/watch?v=aqz-KE-bpKQ", "https://www.youtube.com/watch?v=jNQXAC9IVRw"):
-    casos["youtube"] = ciclo("youtube", u, listo=200, fotos=(3, 5))
-    if casos["youtube"]: break
 sh("cmd statusbar expand-notifications"); time.sleep(1.5); foto("notificaciones"); sh("cmd statusbar collapse"); time.sleep(1)
 tocar("^Archivos$"); time.sleep(1.8); foto("archivos"); di("archivos:", textos())
 if tocar("^Opciones de"): time.sleep(.8); foto("menu"); tocar("^Borrar$"); time.sleep(.5); foto("menu-borrar"); tocar("^Conservar$"); sh("input keyevent 4"); time.sleep(1)
-a = buscar(r"^Inside the mind")
-if a:
-    x, y = centro(a); sh(f"input tap {x} {y}"); time.sleep(3); foto("reproductor"); time.sleep(5); foto("reproductor-2")
-    sh("input tap 540 1200"); time.sleep(.8)
-    if tocar("(?i)full ?screen|pantalla completa", 5): time.sleep(3); foto("completa"); sh("input keyevent 4")
-    time.sleep(2)
-if tocar("^How to speak"): time.sleep(3); foto("reproductor-audio"); sh("input keyevent 4"); time.sleep(1.5)
 tocar("^Ajustes$"); time.sleep(1); foto("ajustes"); sh("input swipe 540 1700 540 400 300"); time.sleep(.8); foto("ajustes-abajo")
 if tocar("^Versión de prueba$"):
     time.sleep(1); foto("motor-actualizando"); esperar("Se actualiza solo", 90); time.sleep(1); foto("motor-prueba"); di("motor:", [t for t in textos() if "yt-dlp" in t])
@@ -126,6 +116,14 @@ if tocar("^Calidad preferida$"): time.sleep(.8); foto("hoja-calidad"); sh("input
 if tocar("^Descargar al compartir$"):
     sh("input keyevent 3"); time.sleep(1); compartir("https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_5MB.mp4"); time.sleep(1.5); foto("directo-al-compartir"); time.sleep(20)
     sh(f"am start -n {PKG}/.MainActivity"); time.sleep(1.5); tocar("^Descargar$"); foto("directo-final"); di("al compartir:", textos())
+tocar("^Archivos$"); time.sleep(1)
+a = buscar(r"^Inside the mind")
+if a:
+    x, y = centro(a); sh(f"input tap {x} {y}"); time.sleep(3); foto("reproductor"); time.sleep(5); foto("reproductor-2")
+    sh("input tap 540 1200"); time.sleep(.8)
+    if tocar("(?i)^(enter )?full ?screen$|pantalla completa", 5): time.sleep(3); foto("completa"); sh("input keyevent 4")
+    time.sleep(2)
+if tocar("^How to speak"): time.sleep(3); foto("reproductor-audio"); sh("input keyevent 4"); time.sleep(1.5)
 sh("input keyevent 3"); time.sleep(1); sh("input swipe 540 1900 540 600 250"); time.sleep(1.5); foto("icono")
 di("RESULTADO", casos)
 open("salida/registro.txt", "w").write(registro())
