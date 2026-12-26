@@ -1,0 +1,77 @@
+21:29:19 Performing Streamed Install
+Success
+21:29:35 Registro inicial: --------- beginning of main
+12-26 21:29:34.038 I/YTD     ( 4920): yt-dlp 2026.12.12, QuickJS true, ffmpeg true
+
+21:29:35 Motor: 12-26 21:29:34.038 I/YTD     ( 4920): yt-dlp 2026.12.12, QuickJS true, ffmpeg true
+21:29:37 == registrar una huella en el emulador
+21:29:39 Pin set to '1234'
+21:29:45    ['Re-enter your PIN', 'Enter your device PIN to continue']
+21:29:51    ['Set up Pixel Imprint', 'Use your fingerprint to unlock your device or verify it’s you, like when you sign in to apps or approve a purchase', 'How it works', 'Pixel Imprint creates a unique model of your fingerprint to verify it’s you. To create this fingerprint model during setup, you will take images of your fingerprint from different positions.', 'MORE']
+21:29:58    ['Pixel Imprint creates a unique model of your fingerprint to verify it’s you. To create this fingerprint model during setup, you will take images of your fingerprint from different positions.', 'When you use Pixel Imprint, images are used to update your fingerprint model. Images used to create your fingerprint model are never stored, but the fingerprint model is stored securely on your phone and never leaves the phone. All processing occurs securely on your phone.', 'You’re in control', 'You can delete your fingerprint model, or turn off Pixel Imprint at any time in Settings. Fingerprint models are stored on the phone until you delete them.', 'Keep in mind']
+21:30:05    ['Pixel Imprint creates a unique model of your fingerprint to verify it’s you. To create this fingerprint model during setup, you will take images of your fingerprint from different positions.', 'When you use Pixel Imprint, images are used to update your fingerprint model. Images used to create your fingerprint model are never stored, but the fingerprint model is stored securely on your phone and never leaves the phone. All processing occurs securely on your phone.', 'You’re in control', 'You can delete your fingerprint model, or turn off Pixel Imprint at any time in Settings. Fingerprint models are stored on the phone until you delete them.', 'Keep in mind']
+21:30:12    ['Touch the sensor', 'It’s on the back of your phone. Use your index finger.', 'DO IT LATER']
+21:30:18    ['Fingerprint added', 'Now you can use your fingerprint to unlock your phone or verify it’s you, like when you sign in to apps or approve a purchase', 'ADD ANOTHER', 'DONE']
+21:30:24 9000
+
+21:30:24 == uno http://127.0.0.1:9000/p1.html
+21:30:37   tras leer: ['Video by prueba', '127.0.0.1', 'Video', 'Solo audio', 'Original', 'Descargar MP4', 'Descargar', 'Archivos', 'Ajustes']
+21:30:43   en curso: ['Conectando', 'Video by prueba', 'MP4', 'Pega otro link', 'Pegar', 'Descargar', 'Archivos', 'Ajustes']
+21:30:54   final: Listo ['Listo', 'Video by prueba', '360p MP4, 83 KB', 'Reproducir', 'Compartir', 'Pega otro link', 'Pegar', 'Descargar', 'Archivos', 'Ajustes']
+21:30:54 == dos http://127.0.0.1:9000/p2.html
+21:31:07   tras leer: ['Video by prueba', '127.0.0.1', 'Video', 'Solo audio', 'Original', 'Descargar MP4', 'Descargar', 'Archivos', 'Ajustes']
+21:31:13   en curso: ['Conectando', 'Video by prueba', 'MP4', 'Pega otro link', 'Pegar', 'Descargar', 'Archivos', 'Ajustes']
+21:31:21   final: Listo ['Listo', 'Video by prueba', '360p MP4, 143 KB', 'Reproducir', 'Compartir', 'Pega otro link', 'Pegar', 'Descargar', 'Archivos', 'Ajustes']
+21:31:22 dos videos [('Video by prueba (2).mp4', 14), ('Video by prueba.mp4', 8)] [('LISTA', 'Video by prueba.mp4', 8, ''), ('LISTA', 'Video by prueba (2).mp4', 14, '')] tmp: []
+21:31:24 == repetido http://127.0.0.1:9000/p1.html
+21:31:36   tras leer: ['Video by prueba', '127.0.0.1', 'Video', 'Solo audio', 'Original', 'Descargar MP4', 'Descargar', 'Archivos', 'Ajustes']
+21:31:42   en curso: ['Listo', 'Video by prueba', '360p MP4, 83 KB', 'Reproducir', 'Compartir', 'Pega otro link', 'Pegar', 'Descargar', 'Archivos', 'Ajustes']
+21:31:46   final: Listo ['Listo', 'Video by prueba', '360p MP4, 83 KB', 'Reproducir', 'Compartir', 'Pega otro link', 'Pegar', 'Descargar', 'Archivos', 'Ajustes']
+21:31:48 el mismo otra vez [('Video by prueba (2).mp4', 14), ('Video by prueba.mp4', 8)] [('LISTA', 'Video by prueba.mp4', 8, ''), ('LISTA', 'Video by prueba (2).mp4', 14, '')] tmp: []
+21:31:49 == audio1 http://127.0.0.1:9000/p1.html
+21:32:01   tras leer: ['Video by prueba', '127.0.0.1', 'Video', 'Solo audio', 'Original', 'Descargar MP4', 'Descargar', 'Archivos', 'Ajustes']
+21:32:11   en curso: ['Conectando', 'Video by prueba', 'MP3', 'Pega otro link', 'Pegar', 'Descargar', 'Archivos', 'Ajustes']
+21:32:22   final: Listo ['Listo', 'Video by prueba', 'MP3, 60 KB', 'Reproducir', 'Compartir', 'Pega otro link', 'Pegar', 'Descargar', 'Archivos', 'Ajustes']
+21:32:22 == audio2 http://127.0.0.1:9000/p2.html
+21:32:34   tras leer: ['Video by prueba', '127.0.0.1', 'Video', 'Solo audio', 'Original', 'Descargar MP4', 'Descargar', 'Archivos', 'Ajustes']
+21:32:44   en curso: ['Conectando', 'Video by prueba', 'MP3', 'Pega otro link', 'Pegar', 'Descargar', 'Archivos', 'Ajustes']
+21:32:55   final: Listo ['Listo', 'Video by prueba', 'MP3, 115 KB', 'Reproducir', 'Compartir', 'Pega otro link', 'Pegar', 'Descargar', 'Archivos', 'Ajustes']
+21:32:56 audios [('Video by prueba (2).mp3', 14), ('Video by prueba (2).mp4', 14), ('Video by prueba.mp3', 8), ('Video by prueba.mp4', 8)] [('LISTA', 'Video by prueba.mp4', 8, ''), ('LISTA', 'Video by prueba (2).mp4', 14, ''), ('LISTA', 'Video by prueba.mp3', 8, ''), ('LISTA', 'Video by prueba (2).mp3', 14, '')] tmp: []
+21:32:56 == lento http://127.0.0.1:9000/p3.html
+21:33:09   tras leer: ['Descarga lenta', '127.0.0.1', 'Video', 'Solo audio', 'Original', 'Descargar MP4', 'Descargar', 'Archivos', 'Ajustes']
+21:33:18   en curso: ['Conectando', 'Descarga lenta', 'MP4', 'Pega otro link', 'Pegar', 'Descargar', 'Archivos', 'Ajustes']
+21:33:26   pausa: ['9', '%', 'En pausa', 'Descarga lenta', 'MP4, 2,1 MB de 23 MB', 'Pega otro link', 'Pegar', 'Descargar', 'Archivos', 'Ajustes']
+21:33:26 /sdcard/Download/YT_DOWNLOADER:
+total 424
+-rw-rw---- 1 u0_a171 media_rw 115198 2026-12-26 21:32 Video by prueba (2).mp3
+-rw-rw---- 1 u0_a171 media_rw 142750 2026-12-26 21:31 Video by prueba (2).mp4
+-rw-rw---- 1 u0_a171 media_rw  59601 2026-12-26 21:32 Video by prueba.mp3
+-rw-rw---- 1 u0_a171 media_rw  82728 2026-12-26 21:30 Video by prueba.mp4
+drwxrws--- 3 u0_a171 media_rw   4096 2026-12-26 21:33 tmp
+
+/sdcard/Download/YT_DOWNLOADER/tmp:
+total 12
+-rw-rw---- 1 u0_a171 media_rw    0 2026-12-26 21:30 .nomedia
+drwxrws--- 3 u0_a171 media_rw 4096 2026-12-26 21:33 9b0f7754-ffd9-4f84-8250-817ffc30cde9
+
+21:33:35   reanuda: ['9', '%', 'Conectando', 'Descarga lenta', 'MP4, 2,1 MB de 23 MB', 'Pega otro link', 'Pegar', 'Descargar', 'Archivos', 'Ajustes']
+21:33:58   final: Listo ['Listo', 'Descarga lenta', '720p MP4, 23 MB', 'Reproducir', 'Compartir', 'Pega otro link', 'Pegar', 'Descargar', 'Archivos', 'Ajustes']
+21:34:00 tras pausar y seguir [('Descarga lenta.mp4', 30), ('Video by prueba (2).mp3', 14), ('Video by prueba (2).mp4', 14), ('Video by prueba.mp3', 8), ('Video by prueba.mp4', 8)] [('LISTA', 'Video by prueba.mp4', 8, ''), ('LISTA', 'Video by prueba (2).mp4', 14, ''), ('LISTA', 'Video by prueba.mp3', 8, ''), ('LISTA', 'Video by prueba (2).mp3', 14, ''), ('LISTA', 'Descarga lenta.mp4', 30, '')] tmp: []
+21:34:12 ['Este video no se bajó: tenía el mismo título que otro. Toca Reintentar.', 'Video by prueba', '360p MP4', 'Pega otro link', 'Pegar', 'Descargar', 'Archivos', 'Ajustes']
+21:34:13 reparado [('Descarga lenta.mp4', 30), ('Video by prueba (2).mp3', 14), ('Video by prueba.mp3', 8), ('Video by prueba.mp4', 8)] [('LISTA', 'Video by prueba.mp4', 8, ''), ('ERROR', '', 8, 'Este video no se bajó: tenía el mismo título que otro. Toca Reintentar.'), ('LISTA', 'Video by prueba.mp3', 8, ''), ('LISTA', 'Video by prueba (2).mp3', 14, ''), ('LISTA', 'Descarga lenta.mp4', 30, '')] tmp: []
+21:34:29 reintentado [('Descarga lenta.mp4', 30), ('Video by prueba (2).mp3', 14), ('Video by prueba [360p].mp4', 14), ('Video by prueba.mp3', 8), ('Video by prueba.mp4', 8)] [('LISTA', 'Video by prueba.mp4', 8, ''), ('LISTA', 'Video by prueba [360p].mp4', 14, ''), ('LISTA', 'Video by prueba.mp3', 8, ''), ('LISTA', 'Video by prueba (2).mp3', 14, ''), ('LISTA', 'Descarga lenta.mp4', 30, '')] tmp: []
+21:34:38 ['Archivos', '3 videos y 2 audios, 23 MB', 'Privados', 'Buscar', 'Todo', 'Videos', 'Audio', 'Video by prueba', '360p MP4, 0:14, 143 KB', 'Descarga lenta', '720p MP4, 0:30, 23 MB', 'Video by prueba', 'MP3, 0:14, 115 KB', 'Video by prueba', 'MP3, 0:08, 60 KB', 'Video by prueba', '360p MP4, 0:08, 83 KB', 'Descargar', 'Archivos', 'Ajustes']
+21:35:12 ['Privados', '1 archivo, 143 KB', 'Video by prueba', '360p MP4, 0:14, 143 KB', 'Descargar', 'Archivos', 'Ajustes']
+21:35:22 {'Descarga lenta.mp4': 'c6a6c7b8c12f8b802e9a55438f3824857a5d4e0cedf6aee33081176e31257053', 'Video by prueba (2).mp3': '51740e3e93d932b9a22906362eb753cf03b0d9bb0eeac9c1475b5468992c5adc', 'Video by prueba [360p].mp4': '87527bf81b9784842e72fc3a8bc3e42b35f626f60b62da8df3b9b10c3a0fd3a0', 'Video by prueba.mp3': '602280911372a92c1852cec19ea588d023fe2b855d945bdd5a62310af3ac92c9', 'Video by prueba.mp4': '28d8fece8217f39423f4c9be5780ac69804a7009eaebbab20b8284f9f9cc7a55'} {'Descarga lenta.mp4': 'c6a6c7b8c12f8b802e9a55438f3824857a5d4e0cedf6aee33081176e31257053', 'Video by prueba (2).mp3': '51740e3e93d932b9a22906362eb753cf03b0d9bb0eeac9c1475b5468992c5adc', 'Video by prueba [360p] (2).mp4': '87527bf81b9784842e72fc3a8bc3e42b35f626f60b62da8df3b9b10c3a0fd3a0', 'Video by prueba [360p].mp4': '4c068fb07ad4f9da3a52e651cb3c84e34992202545862135d5d07442aee2f2c7', 'Video by prueba.mp3': '602280911372a92c1852cec19ea588d023fe2b855d945bdd5a62310af3ac92c9', 'Video by prueba.mp4': '28d8fece8217f39423f4c9be5780ac69804a7009eaebbab20b8284f9f9cc7a55'}
+21:35:24 fin [('Descarga lenta.mp4', 30), ('Video by prueba (2).mp3', 14), ('Video by prueba [360p] (2).mp4', 14), ('Video by prueba [360p].mp4', 8), ('Video by prueba.mp3', 8), ('Video by prueba.mp4', 8)] [('LISTA', 'Video by prueba.mp4', 8, ''), ('LISTA', 'Video by prueba.mp3', 8, ''), ('LISTA', 'Video by prueba (2).mp3', 14, ''), ('LISTA', 'Descarga lenta.mp4', 30, ''), ('LISTA', 'Video by prueba [360p] (2).mp4', 14, '')] tmp: []
+21:35:28 == tiktok https://www.tiktok.com/@scout2015/video/6718335390845095173
+21:35:37   tras leer: ['0:10', 'Scramble up ur name & I’ll try to guess it😍❤️ #foryoupage #petsoftikt...', 'Scout, Suki & Stella, TikTok', 'Video', 'Solo audio', '720p', '1,5 MB', '576p', '3,0 MB', 'Descargar solo un fragmento', 'Descargar 720p, 1,5 MB', 'Descargar', 'Archivos', 'Ajustes']
+21:35:44   en curso: ['Conectando', 'Scramble up ur name & I’ll try to guess it😍❤️ #foryoupage #petsoftikt...', '720p MP4, 1,5 MB', 'Pega otro link', 'Pegar', 'Descargar', 'Archivos', 'Ajustes']
+21:35:51   final: Listo ['Listo', 'Scramble up ur name & I’ll try to guess it😍❤️ #foryoupage #petsoftikt...', '720p MP4, 1,5 MB', 'Reproducir', 'Compartir', 'Pega otro link', 'Pegar', 'Descargar', 'Archivos', 'Ajustes']
+21:35:52 == ted https://www.ted.com/talks/derek_sivers_how_to_start_a_movement
+21:36:01   tras leer: ['2:52', 'How to start a movement', 'Derek Sivers, TedTalk', 'Video', 'Solo audio', '480p', '22 MB', '360p', '18 MB', '270p', '11 MB', 'Subtítulos en español', 'Descargar solo un fragmento', 'Descargar 480p, 22 MB', 'Descargar', 'Archivos', 'Ajustes']
+21:36:11   en curso: ['Conectando', 'How to start a movement', '360p MP4, 18 MB', 'Pega otro link', 'Pegar', 'Descargar', 'Archivos', 'Ajustes']
+21:36:27   final: Listo ['Listo', 'How to start a movement', '360p MP4, 20 MB', 'Reproducir', 'Compartir', 'Pega otro link', 'Pegar', 'Descargar', 'Archivos', 'Ajustes']
+21:36:29 reales [('Descarga lenta.mp4', 30), ('How to start a movement [360p].mp4', 173), ('Scramble up ur name & I’ll try to guess it😍❤️ #foryoupage #petsoftikt... [720p].mp4', 10), ('Video by prueba (2).mp3', 14), ('Video by prueba [360p] (2).mp4', 14), ('Video by prueba [360p].mp4', 8), ('Video by prueba.mp3', 8), ('Video by prueba.mp4', 8)] [('LISTA', 'Video by prueba.mp4', 8, ''), ('LISTA', 'Video by prueba.mp3', 8, ''), ('LISTA', 'Video by prueba (2).mp3', 14, ''), ('LISTA', 'Descarga lenta.mp4', 30, ''), ('LISTA', 'Video by prueba [360p] (2).mp4', 14, ''), ('LISTA', 'Scramble up ur name & I’ll try to guess it😍❤️ #foryoupage #petsoftikt... [720p].mp4', 11, ''), ('LISTA', 'How to start a movement [360p].mp4', 173, '')] tmp: []
+21:36:29 RESULTADO {'dos archivos': True, 'cada tarea con el suyo': True, 'no repite el mismo': True, 'audios': True, 'pausa': True, 'avisa el que faltaba': True, 'reintenta': True, 'recuperado': True, 'bloquea uno solo': True, 'vuelve idéntico': True, 'tiktok': True, 'ted': True, 'sin restos': True, 'registro sin títulos': True} TODO BIEN
+21:36:29 caídas: 0

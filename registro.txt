@@ -1,0 +1,21 @@
+--------- beginning of main
+12-26 21:29:34.038 I/YTD     ( 4920): yt-dlp 2026.12.12, QuickJS true, ffmpeg true
+12-26 21:30:40.084 I/YTD     ( 4920): Descargar de 127.0.0.1: MP4
+12-26 21:30:47.856 I/YTD     ( 4920): Listo: MP4, 83 KB
+12-26 21:31:10.471 I/YTD     ( 4920): Descargar de 127.0.0.1: MP4
+12-26 21:31:17.840 I/YTD     ( 4920): Listo: MP4, 143 KB
+12-26 21:31:39.236 I/YTD     ( 4920): Ese video ya estaba descargado en 360p MP4
+12-26 21:32:08.172 I/YTD     ( 4920): Descargar de 127.0.0.1: MP3
+12-26 21:32:15.853 I/YTD     ( 4920): Listo: MP3, 60 KB
+12-26 21:32:41.226 I/YTD     ( 4920): Descargar de 127.0.0.1: MP3
+12-26 21:32:49.005 I/YTD     ( 4920): Listo: MP3, 115 KB
+12-26 21:33:11.966 I/YTD     ( 4920): Descargar de 127.0.0.1: MP4
+12-26 21:33:28.700 I/YTD     ( 4920): Descargar de 127.0.0.1: MP4
+12-26 21:33:53.226 I/YTD     ( 4920): Listo: MP4, 23 MB
+12-26 21:34:03.831 I/YTD     ( 8823): yt-dlp 2026.12.12, QuickJS true, ffmpeg true
+12-26 21:34:18.040 I/YTD     ( 8823): Descargar de 127.0.0.1: 360p MP4
+12-26 21:34:24.983 I/YTD     ( 8823): Listo: MP4, 143 KB
+12-26 21:35:41.213 I/YTD     ( 8823): Descargar de TikTok: 720p MP4
+12-26 21:35:46.171 I/YTD     ( 8823): Listo: MP4, 1,5 MB
+12-26 21:36:08.550 I/YTD     ( 8823): Descargar de TedTalk: 360p MP4
+12-26 21:36:22.439 I/YTD     ( 8823): Listo: MP4, 20 MB
