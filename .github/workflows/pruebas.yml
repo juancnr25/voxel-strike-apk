@@ -1,60 +1,57 @@
-name: Pruebas iPhone
+name: Pruebas en emulador
+
 on:
   push:
     branches: [yt-v4-dev]
+
 permissions:
   contents: write
+
 concurrency:
   group: pruebas
   cancel-in-progress: true
+
 jobs:
-  motor:
-    if: contains(github.event.head_commit.message, '[motor]')
+  emulador:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.13" }
-      - uses: actions/setup-node@v4
-        with: { node-version: "22" }
-      - run: |
-          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
-          pip -q install -U "yt-dlp[default]" gallery-dl playwright
-          bash pruebas/preparar.sh $PWD/pruebas; mkdir -p salida
-          (python pruebas/servir.py &) ; sleep 1
-          python pruebas/motor_prueba.py > salida/motor.txt 2>&1 || echo "FALLÓ" >> salida/motor.txt
-          cat salida/motor.txt
-      - run: python pruebas/reales.py 2>&1 | tee salida/reales.txt
-      - run: |
-          (python pruebas/servir.py > /dev/null 2>&1 &) ; sleep 1
-          python -m playwright install --with-deps webkit > /dev/null 2>&1
-          NAVEGADOR=webkit timeout 400 python pruebas/pantallas.py 393x740 > salida/webkit.txt 2>&1 || true
-          tail -30 salida/webkit.txt; mkdir -p salida/webkit && cp /tmp/cap/*.png salida/webkit/ || true
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.11.1" }
+      - name: QuickJS para x86_64
+        run: |
+          mkdir -p app/src/main/jniLibs/x86_64
+          curl -fsSL -o app/src/main/jniLibs/x86_64/libqjs.so https://raw.githubusercontent.com/yausername/youtubedl-android/master/library/src/main/jniLibs/x86_64/libqjs.so
+      - name: Motor yt-dlp del día dentro del APK
+        run: |
+          mkdir -p app/src/main/res/raw
+          curl -fsSL --retry 3 -o app/src/main/res/raw/ytdlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp
+          test $(stat -c %s app/src/main/res/raw/ytdlp) -gt 1000000
+      - name: Compilar
+        run: gradle assembleDebug -Pemulador --no-daemon --stacktrace
+      - name: Activar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo apt-get -qq install -y ffmpeg >/dev/null
+      - name: Probar
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 pruebas/${{ contains(github.event.head_commit.message, '[completa]') && 'probar' || 'repetidos' }}.py
+      - name: Guardar capturas
         if: always()
-      - if: always()
-        run: bash pruebas/guardar.sh motor
-        env: { GT: "${{ github.token }}", RP: "${{ github.repository }}" }
-  iphone:
-    strategy:
-      fail-fast: false
-      matrix: { os: [macos-15] }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 36
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.13" }
-      - timeout-minutes: 6
         run: |
-          pip -q install -U "yt-dlp[default]" gallery-dl static-ffmpeg
-          python -c "import static_ffmpeg.run as r,os; a,b=r.get_or_fetch_platform_executables_else_raise(); open(os.environ['GITHUB_PATH'],'a').write(os.path.dirname(a)+chr(10)); print(a,b)"
-      - timeout-minutes: 4
-        run: ffmpeg -version | head -1; bash pruebas/preparar.sh $PWD/pruebas; mkdir -p salida
-      - timeout-minutes: 22
-        run: |
-          (python pruebas/servir.py > /dev/null 2>&1 &) ; sleep 1
-          python -u pruebas/simulador.py 2>&1 | tee salida/simulador.txt
-      - if: always()
-        run: bash pruebas/guardar.sh ${{ matrix.os }}
-        env: { GT: "${{ github.token }}", RP: "${{ github.repository }}" }
+          mkdir -p salida && cd salida && git init -q -b yt-v4-capturas && git add -A
+          git -c user.name=pruebas -c user.email=pruebas@users.noreply.github.com commit -qm "Corrida ${{ github.run_number }}" --allow-empty
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" yt-v4-capturas

@@ -1,0 +1,60 @@
+name: Pruebas iPhone
+on:
+  push:
+    branches: [yt-v4-dev]
+permissions:
+  contents: write
+concurrency:
+  group: pruebas
+  cancel-in-progress: true
+jobs:
+  motor:
+    if: contains(github.event.head_commit.message, '[motor]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
+          pip -q install -U "yt-dlp[default]" gallery-dl playwright
+          bash pruebas/preparar.sh $PWD/pruebas; mkdir -p salida
+          (python pruebas/servir.py &) ; sleep 1
+          python pruebas/motor_prueba.py > salida/motor.txt 2>&1 || echo "FALLÓ" >> salida/motor.txt
+          cat salida/motor.txt
+      - run: python pruebas/reales.py 2>&1 | tee salida/reales.txt
+      - run: |
+          (python pruebas/servir.py > /dev/null 2>&1 &) ; sleep 1
+          python -m playwright install --with-deps webkit > /dev/null 2>&1
+          NAVEGADOR=webkit timeout 400 python pruebas/pantallas.py 393x740 > salida/webkit.txt 2>&1 || true
+          tail -30 salida/webkit.txt; mkdir -p salida/webkit && cp /tmp/cap/*.png salida/webkit/ || true
+        if: always()
+      - if: always()
+        run: bash pruebas/guardar.sh motor
+        env: { GT: "${{ github.token }}", RP: "${{ github.repository }}" }
+  iphone:
+    strategy:
+      fail-fast: false
+      matrix: { os: [macos-15] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 36
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - timeout-minutes: 6
+        run: |
+          pip -q install -U "yt-dlp[default]" gallery-dl static-ffmpeg
+          python -c "import static_ffmpeg.run as r,os; a,b=r.get_or_fetch_platform_executables_else_raise(); open(os.environ['GITHUB_PATH'],'a').write(os.path.dirname(a)+chr(10)); print(a,b)"
+      - timeout-minutes: 4
+        run: ffmpeg -version | head -1; bash pruebas/preparar.sh $PWD/pruebas; mkdir -p salida
+      - timeout-minutes: 22
+        run: |
+          (python pruebas/servir.py > /dev/null 2>&1 &) ; sleep 1
+          python -u pruebas/simulador.py 2>&1 | tee salida/simulador.txt
+      - if: always()
+        run: bash pruebas/guardar.sh ${{ matrix.os }}
+        env: { GT: "${{ github.token }}", RP: "${{ github.repository }}" }
