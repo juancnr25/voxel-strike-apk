@@ -92,28 +92,84 @@ def ciclo(nombre, url, antes=lambda: None, listo=240, fotos=(2, 6), pausa=False)
     r = esperar(r"^(Listo|Reintentar)$", listo)
     di("  final:", r, textos()); foto(nombre + "-final"); return r == "Listo"
 
-casos = {}
-def corte():
-    tocar("solo un fragmento"); time.sleep(.8); foto("corte-abierto")
-    a = buscar("^Hasta, minutos")
-    if a:
-        x, y = centro(a); sh(f"input tap {x} {y}"); time.sleep(1.2); sh("input keyevent KEYCODE_MOVE_END"); sh("input keyevent " + " ".join(["67"] * 9)); sh("input text 0:12"); time.sleep(.8); foto("corte-teclado"); sh("input keyevent 4"); time.sleep(.8)
+def mantener(pat):
+    a = buscar(pat)
+    if not a: di("  NO ENCONTRADO:", pat); return False
+    x, y = centro(a); sh(f"input swipe {x} {y} {x} {y} 900"); time.sleep(1); return True
+def escribir(pat, t):
+    if tocar(pat): sh(f"input text '{t}'"); time.sleep(.6)
+def sumas(): return dict(reversed(l.split(None, 1)) for l in sh("cd /sdcard/Download/YT_DOWNLOADER && sha256sum *.mp* 2>/dev/null").strip().splitlines() if len(l.split(None, 1)) == 2)
+def galeria(): return sh("content query --uri content://media/external/file --projection _display_name:_size --where \"_data like '%YT_DOWNLOADER%'\"").strip()
+def menor(): tocar("^360p$")
 def audio(): tocar("^Solo audio$"); time.sleep(.6)
-def subs():
-    if buscar("^Subtítulos en español"): tocar("^Subtítulos en español")
-def menor(): tocar("^360p$"); subs()
-casos["tedaudio"] = ciclo("tedaudio", "https://www.ted.com/talks/julian_treasure_how_to_speak_so_that_people_want_to_listen", antes=audio, listo=300, fotos=(3,))
+sh("settings put global ytd_capturas 1")
+
+di("== registrar una huella en el emulador")
+try:
+    di(sh("locksettings set-pin 1234").strip())
+    sh("am start -a android.settings.FINGERPRINT_ENROLL"); time.sleep(4)
+    for paso in range(14):
+        l = nodos(); tx = [a["text"] for a in l if a.get("text")]
+        di("  ", tx[:5])
+        if buscar("(?i)PIN", l) and not buscar("(?i)fingerprint", l) or buscar("(?i)(re-?enter|confirm).*PIN", l): sh("input text 1234; input keyevent 66"); time.sleep(3); continue
+        if buscar("(?i)^(done|next)$", l): tocar("(?i)^(done|next)$", 3); break
+        b = buscar("(?i)^(more|i agree|agree|start|got it)$", l)
+        if b: tocar("(?i)^(more|i agree|agree|start|got it)$", 3); time.sleep(1.5); continue
+        for _ in range(4): adb("emu", "finger", "touch", "1"); time.sleep(.5); adb("emu", "finger", "remove"); time.sleep(.5)
+    foto("huella-registro")
+except Exception as e: di("  huella:", e)
+sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(2)
+
+casos = {}
+casos["directo"] = ciclo("directo", "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_5MB.mp4", listo=60, fotos=(1,))
+casos["tiktok"] = ciclo("tiktok", "https://www.tiktok.com/@scout2015/video/6718335390845095173", listo=90, fotos=(1,))
 casos["ted"] = ciclo("ted", "https://www.ted.com/talks/tim_urban_inside_the_mind_of_a_master_procrastinator", antes=menor, listo=300, fotos=(3,))
-tocar("^Archivos$"); time.sleep(1)
-if tocar("^How to speak"): time.sleep(3); foto("reproductor-audio"); sh("input keyevent 4"); time.sleep(1.5)
+casos["tedaudio"] = ciclo("tedaudio", "https://www.ted.com/talks/julian_treasure_how_to_speak_so_that_people_want_to_listen", antes=audio, listo=300, fotos=(3,))
+# Un archivo con el nombre que ponía la 3.1 a los videos de Facebook
+di(sh(f"run-as {PKG} sh -c 'cp /sdcard/Download/YT_DOWNLOADER/Big_Buck_Bunny_720_10s_5MB.mp4 \"/sdcard/Download/YT_DOWNLOADER/58K views · 2K reactions ｜ VEGA contra Blanka.mp4\"'"))
+sh("input keyevent 3"); time.sleep(1); sh(f"am start -n {PKG}/.MainActivity"); time.sleep(3)
+antes = sumas(); di("antes:", antes); di("galería antes:", galeria())
+tocar("^Archivos$"); time.sleep(1.5); foto("archivos"); di("archivos:", textos())
+mantener("^Inside the mind"); foto("elegir"); tocar("^Todos$"); foto("elegir-todos"); di("elegidos:", textos()[:4])
+tocar("^Bloquear$"); time.sleep(1.5); foto("crear-clave"); di("crear:", textos())
+escribir("^Contraseña$", "clave123"); escribir("^Repite la contraseña$", "clave12"); foto("crear-distintas"); sh("input text 3"); time.sleep(.5); sh("input keyevent 4"); time.sleep(.8); foto("crear-lista")
+tocar("^Crear contraseña$"); time.sleep(2.5); foto("crear-huella"); di("tras crear:", textos()[:8])
+adb("emu", "finger", "touch", "1"); time.sleep(1); adb("emu", "finger", "remove")
+esperar("^5 archivos", 60); time.sleep(2); foto("privados"); di("privados:", textos())
+di("carpeta:", sh("ls -la /sdcard/Download/YT_DOWNLOADER")); di("galería después:", galeria())
+di("interno:", sh(f"run-as {PKG} ls -la files/privados"))
+di("títulos a la vista dentro de la app:", repr(sh(f"run-as {PKG} grep -rlE 'Inside the mind|VEGA|Scramble' files shared_prefs cache")))
+di("miniaturas sueltas:", repr(sh(f"run-as {PKG} ls files/miniaturas")))
+mantener("^How to speak"); foto("privados-elegir"); sh("input keyevent 4"); time.sleep(.8)
 if tocar("^Inside the mind"):
-    time.sleep(1.5); foto("reproductor")
-    # Con el video en marcha uiautomator no responde: se toca por coordenadas
-    for y in (2318, 2260, 2200):
-        time.sleep(6); sh("input tap 540 700"); time.sleep(.5); sh(f"input tap 1005 {y}"); time.sleep(2.5); foto(f"completa-{y}")
-        if "land" in sh("dumpsys window displays | grep -m1 -o 'land'") : di("pantalla completa con y =", y); break
-    time.sleep(5); foto("completa-video"); sh("input tap 1200 300"); time.sleep(.6); foto("completa-controles"); sh("input keyevent 4"); time.sleep(2)
-sh("input keyevent 3"); time.sleep(1); sh("input swipe 540 1900 540 600 250"); time.sleep(1.5); foto("icono")
+    time.sleep(3); foto("privado-video"); time.sleep(4); sh("input tap 540 700"); time.sleep(.5); sh("input tap 800 2172"); time.sleep(4); foto("privado-salto"); time.sleep(1)
+    sh("input keyevent 3"); time.sleep(2); foto("inicio-sin-flotante")
+    sh(f"am start -n {PKG}/.MainActivity"); time.sleep(3); foto("volver"); di("al volver:", textos())
+di("== huella"); adb("emu", "finger", "touch", "1"); time.sleep(1); adb("emu", "finger", "remove"); time.sleep(2); foto("abrir-huella"); di("con huella:", textos()[:6])
+if buscar("^5 archivos"): casos["huella"] = True; sh("input keyevent 3"); time.sleep(1.5); sh(f"am start -n {PKG}/.MainActivity"); time.sleep(2.5)
+if buscar("(?i)usar contraseña"): tocar("(?i)usar contraseña"); time.sleep(1)
+foto("puerta"); di("puerta:", textos())
+for k in range(5):
+    escribir("^Contraseña$", "mala"); sh("input keyevent 66"); time.sleep(3); 
+    if k in (0, 4): foto(f"mala-{k}")
+    di("  intento", k + 1, [t for t in textos() if "ontraseña" in t or "intentos" in t])
+time.sleep(32); escribir("^Contraseña$", "clave123"); sh("input keyevent 66"); time.sleep(3); foto("abierta"); di("con la correcta:", textos()[:5])
+casos["clave"] = bool(buscar("^5 archivos"))
+tocar("^Opciones de Privados$"); time.sleep(.8); foto("opciones"); tocar("^Cambiar contraseña$"); time.sleep(1); foto("cambiar")
+escribir("^Contraseña$", "otra456"); escribir("^Repite la contraseña$", "otra456"); sh("input keyevent 66"); time.sleep(3); di("tras cambiar:", textos()[:5])
+sh("input keyevent 4"); time.sleep(1); tocar("^Privados$"); time.sleep(2)
+if buscar("(?i)usar contraseña"): tocar("(?i)usar contraseña"); time.sleep(1)
+escribir("^Contraseña$", "clave123"); sh("input keyevent 66"); time.sleep(3); di("con la vieja:", [t for t in textos() if "ncorrecta" in t])
+escribir("^Contraseña$", "otra456"); sh("input keyevent 66"); time.sleep(3); casos["cambio"] = bool(buscar("^5 archivos"))
+di("== cerrar la app a mitad de sacar todo"); mantener("^How to speak"); tocar("^Todos$"); tocar("^Quitar bloqueo$"); time.sleep(.3); foto("sacando")
+f = time.time() + 60
+while time.time() < f and len(sumas()) < 5: time.sleep(1.5)
+time.sleep(2); foto("privados-vacio"); di("privados al final:", textos())
+despues = sumas(); casos["identicos"] = despues == antes and len(antes) == 5
+di("idénticos:", casos["identicos"], [k for k in antes if antes.get(k) != despues.get(k)])
+di("galería al final:", galeria()); di("interno al final:", sh(f"run-as {PKG} ls files/privados"))
+sh("input keyevent 4"); time.sleep(1.5); foto("archivos-final"); di("archivos:", textos())
+sh("settings put global ytd_capturas 0"); tocar("^Privados$"); time.sleep(2.5); foto("protegida")
 di("RESULTADO", casos)
 open("salida/registro.txt", "w").write(registro())
 c = adb("logcat", "-d", "-b", "crash"); open("salida/caidas.txt", "w").write(c); di("caídas:", c.count("FATAL EXCEPTION"))

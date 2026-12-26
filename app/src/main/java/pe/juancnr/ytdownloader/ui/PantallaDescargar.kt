@@ -316,7 +316,7 @@ private fun ConLista(l: Lectura.ConLista, acc: Acciones) {
                 val si = k in l.marcados
                 Row(Modifier.toggleable(si, role = Role.Checkbox) { Lector.cambiarLista { a -> a.copy(marcados = if (si) a.marcados - k else a.marcados + k) } }, verticalAlignment = Alignment.CenterVertically) {
                     FilaVideo(x.miniatura.ifBlank { null }, x.titulo, listOf(x.autor.takeIf { it != l.info.autor }.orEmpty(), if (x.duracion > 0) tiempoVisible(x.duracion) else "").filter { it.isNotBlank() }.joinToString(", ")) {
-                        Box(Modifier.padding(horizontal = 10.dp).size(26.dp).clip(RoundedCornerShape(7.dp)).background(if (si) Verde else Apagado), contentAlignment = Alignment.Center) { if (si) Icono(R.drawable.i_check, 17.dp, Negro) }
+                        Casilla(si)
                     }
                 }
             }

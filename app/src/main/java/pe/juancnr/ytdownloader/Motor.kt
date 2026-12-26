@@ -264,7 +264,7 @@ object Motor {
             val res = listOf(w, h).filter { it > 0 }.minOrNull() ?: 0
             // YouTube llama "1080p" a un video de cine de 1920x804: se respeta su nombre
             val nota = Regex("^(\\d{3,4})p").find(f.texto("format_note"))?.groupValues?.get(1)?.toIntOrNull()
-            Triple(nota ?: res, res, f)
+            Triple(nota ?: resComercial(res), res, f)
         }.groupBy { it.first }.map { (nominal, l) ->
             val f = l.sortedWith(compareBy<Triple<Int, Int, JSONObject>> { ordenCodec(it.third.texto("vcodec")) }
                 .thenByDescending { it.third.optDouble("fps", 0.0).let { x -> if (x.isNaN()) 0.0 else x } }
@@ -285,7 +285,7 @@ object Motor {
 
         return InfoVideo(
             url = o.texto("webpage_url").ifBlank { url },
-            titulo = o.texto("title").ifBlank { hostDe(url) },
+            titulo = tituloLimpio(o.texto("title")).ifBlank { hostDe(url) },
             autor = o.texto("channel").ifBlank { o.texto("uploader") },
             sitio = nombreSitio(o.texto("extractor_key"), url),
             miniatura = miniaturaDe(o, 1000),
@@ -340,6 +340,7 @@ object Motor {
             .addOption("--retry-sleep", "linear=1:10:2")
             .addOption("--concurrent-fragments", 4)
             .addOption("--embed-metadata")
+            .addCommands(listOf("--replace-in-metadata", "title", CUENTAS_FACEBOOK, ""))
 
         val idioma = t.idiomaAudio
         val ba = if (idioma.isNotBlank()) "ba[language=$idioma]/ba" else "ba"

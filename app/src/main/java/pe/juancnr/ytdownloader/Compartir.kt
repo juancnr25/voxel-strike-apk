@@ -24,6 +24,15 @@ object Compartir {
         Intent(Intent.ACTION_SEND).setType(mime(t)).putExtra(Intent.EXTRA_STREAM, uri(ctx, t)).putExtra(Intent.EXTRA_TITLE, t.nombreVisible)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).also { it.clipData = android.content.ClipData.newRawUri("", uri(ctx, t)) }, null)
 
+    fun intentoVarios(ctx: Context, l: List<Tarea>): Intent {
+        if (l.size == 1) return intento(ctx, l.first())
+        val uris = ArrayList(l.map { uri(ctx, it) })
+        val tipo = if (l.all { it.tipo == Tipo.VIDEO }) "video/*" else if (l.all { it.tipo == Tipo.AUDIO }) "audio/*" else "*/*"
+        val clip = android.content.ClipData.newRawUri("", uris.first()).apply { uris.drop(1).forEach { addItem(android.content.ClipData.Item(it)) } }
+        return Intent.createChooser(Intent(Intent.ACTION_SEND_MULTIPLE).setType(tipo).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).also { it.clipData = clip }, null)
+    }
+
     fun abrirCon(ctx: Context, t: Tarea) {
         try {
             ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_VIEW).setDataAndType(uri(ctx, t), mime(t)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null))

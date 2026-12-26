@@ -75,6 +75,20 @@ class MainActivity : ComponentActivity() {
             quitarCookies = { Motor.archivoCookies(this).delete(); Ajustes.cambiar { it.copy(cookies = false) }; avisar("Cookies quitadas") },
             revisarCola = { if (Cola.tareas.value.any { it.fase == Fase.EN_COLA }) DescargaService.despertar(this) },
             irADescargar = { pestana = 0 },
+            compartirVarios = { l -> val hay = l.filter { File(it.archivo).exists() }; if (hay.isEmpty()) avisar("Esos archivos ya no están en el celular") else startActivity(Compartir.intentoVarios(this, hay)) },
+            borrarVarios = { l -> alcance.launch {
+                val n = l.count { Cola.borrarArchivo(this@MainActivity, it) }
+                avisar(when { n == l.size && n == 1 -> "Archivo borrado"; n == l.size -> "$n archivos borrados"; else -> "Se borraron $n de ${l.size}. Android no permitió el resto." })
+            } },
+            bloquear = { l -> alcance.launch { avisar(Boveda.guardar(applicationContext, l)) } },
+            sacar = { l -> alcance.launch { avisar(Boveda.sacar(applicationContext, l)) } },
+            borrarPrivados = { l -> alcance.launch { avisar(Boveda.borrar(l)) } },
+            reproducirPrivado = { startActivity(ReproductorActivity.intentoPrivado(this, it)) },
+            hayHuella = { Huella.disponible(this) },
+            abrirConHuella = ::abrirConHuella,
+            activarHuella = ::activarHuella,
+            proteger = { proteger(it) },
+            avisar = ::avisar,
         )
         setContent { TemaYT { Raiz(pestana, version, acc) { pestana = it } } }
     }
@@ -117,6 +131,21 @@ class MainActivity : ComponentActivity() {
             if (Build.VERSION.SDK_INT <= 28) add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
         }.filter { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
         if (faltan.isEmpty()) Lector.descargar(this) else permisos.launch(faltan.toTypedArray())
+    }
+
+    private fun abrirConHuella() {
+        if (Build.VERSION.SDK_INT < 30) return
+        val c = Boveda.descifradorHuella() ?: return avisar("Cambiaron las huellas del celular. Entra con tu contraseña y actívala otra vez.")
+        runCatching {
+            Huella.pedir(this, "Abrir Privados", c, ::avisar) { ok -> alcance.launch { if (!Boveda.abrirConHuella(ok)) avisar("No se pudo abrir con la huella. Usa tu contraseña.") } }
+        }.onFailure { Registro.anotar("Huella: $it") }
+    }
+
+    private fun activarHuella() {
+        if (Build.VERSION.SDK_INT < 30) return
+        runCatching {
+            Huella.pedir(this, "Activar tu huella para Privados", Boveda.cifradorHuella(), ::avisar) { c -> if (Boveda.guardarHuella(c)) avisar("Huella activada") }
+        }.onFailure { Registro.anotar("Huella: $it"); avisar("No se pudo activar la huella") }
     }
 
     companion object { const val ABRIR_LINK = "pe.juancnr.ytdownloader.ABRIR_LINK" }

@@ -30,6 +30,7 @@ import pe.juancnr.ytdownloader.Ajustes
 import pe.juancnr.ytdownloader.Cola
 import pe.juancnr.ytdownloader.Lector
 import pe.juancnr.ytdownloader.Motor
+import pe.juancnr.ytdownloader.Privado
 import pe.juancnr.ytdownloader.R
 import pe.juancnr.ytdownloader.Tarea
 
@@ -53,6 +54,17 @@ class Acciones(
     val quitarCookies: () -> Unit,
     val revisarCola: () -> Unit,
     val irADescargar: () -> Unit,
+    val compartirVarios: (List<Tarea>) -> Unit,
+    val borrarVarios: (List<Tarea>) -> Unit,
+    val bloquear: (List<Tarea>) -> Unit,
+    val sacar: (List<Privado>) -> Unit,
+    val borrarPrivados: (List<Privado>) -> Unit,
+    val reproducirPrivado: (Tarea) -> Unit,
+    val hayHuella: () -> Boolean,
+    val abrirConHuella: () -> Unit,
+    val activarHuella: () -> Unit,
+    val proteger: (Boolean) -> Unit,
+    val avisar: (String) -> Unit,
 )
 
 @Composable

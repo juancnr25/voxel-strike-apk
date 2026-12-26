@@ -106,7 +106,7 @@ class DescargaService : Service() {
             Cola.cambiar(id) {
                 it.copy(fase = Fase.LISTA, progreso = 1f, archivo = archivo.absolutePath, bytes = archivo.length(),
                     contenedor = archivo.extension.lowercase(), duracion = if (segundos > 0) segundos else it.duracion,
-                    etiqueta = it.etiqueta.ifBlank { if (it.tipo == Tipo.VIDEO && lado > 0) "${lado}p" else "" }, terminada = System.currentTimeMillis(), paso = "", error = "", detalle = "")
+                    etiqueta = it.etiqueta.ifBlank { if (it.tipo == Tipo.VIDEO && lado > 0) "${resComercial(lado)}p" else "" }, terminada = System.currentTimeMillis(), paso = "", error = "", detalle = "")
             }
             Registro.anotar("Listo: ${archivo.name} (${pesoVisible(archivo.length())})")
             avisarFin(Cola.buscar(id) ?: return)

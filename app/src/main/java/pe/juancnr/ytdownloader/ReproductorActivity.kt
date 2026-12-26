@@ -6,6 +6,8 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
 import android.os.Build
 import android.os.Bundle
 import android.util.Rational
@@ -30,6 +32,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
 import java.io.File
 
@@ -40,13 +43,21 @@ class ReproductorActivity : ComponentActivity() {
     private lateinit var vista: PlayerView
     private lateinit var cabecera: View
     private var tarea: Tarea? = null
+    private var privado = false
     private val posiciones by lazy { getSharedPreferences("posiciones", Context.MODE_PRIVATE) }
     private var proporcion = Rational(16, 9)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
         super.onCreate(savedInstanceState)
-        val t = Cola.buscar(intent.getStringExtra("id").orEmpty())?.takeIf { File(it.archivo).exists() }
+        val id = intent.getStringExtra("id").orEmpty()
+        privado = intent.getBooleanExtra("privado", false)
+        val fuente = if (privado) Boveda.fuente() else null
+        if (privado) {
+            proteger(true)
+            if (fuente == null) { finish(); return }
+        }
+        val t = (if (privado) Boveda.estado.value.items.firstOrNull { it.t.id == id }?.t else Cola.buscar(id))?.takeIf { File(it.archivo).exists() }
         if (t == null) {
             Toast.makeText(this, "Ese archivo ya no está en el celular", Toast.LENGTH_SHORT).show()
             finish(); return
@@ -57,7 +68,7 @@ class ReproductorActivity : ComponentActivity() {
         vista = findViewById(R.id.vista); cabecera = findViewById(R.id.cabecera)
         findViewById<TextView>(R.id.titulo).text = t.nombreVisible
         findViewById<View>(R.id.cerrar).setOnClickListener { finish() }
-        findViewById<View>(R.id.compartir).setOnClickListener { startActivity(Compartir.intento(this, t)) }
+        findViewById<View>(R.id.compartir).apply { if (privado) visibility = View.GONE else setOnClickListener { startActivity(Compartir.intento(this@ReproductorActivity, t)) } }
         ViewCompat.setOnApplyWindowInsetsListener(cabecera) { v, i ->
             val b = i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             v.setPadding(b.left, b.top, b.right, 0)
@@ -69,7 +80,7 @@ class ReproductorActivity : ComponentActivity() {
         val barras = WindowCompat.getInsetsController(window, window.decorView)
         barras.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
 
-        val p = ExoPlayer.Builder(this).setSeekBackIncrementMs(10_000).setSeekForwardIncrementMs(10_000).build()
+        val p = ExoPlayer.Builder(this).apply { if (fuente != null) setMediaSourceFactory(DefaultMediaSourceFactory(fuente)) }.setSeekBackIncrementMs(10_000).setSeekForwardIncrementMs(10_000).build()
         player = p
         p.setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(if (t.tipo == Tipo.AUDIO) C.AUDIO_CONTENT_TYPE_MUSIC else C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
         p.setHandleAudioBecomingNoisy(true)
@@ -84,6 +95,10 @@ class ReproductorActivity : ComponentActivity() {
             override fun onIsPlayingChanged(j: Boolean) = parametrosPip()
             override fun onPlayerError(e: PlaybackException) {
                 Registro.anotar("Reproductor: ${e.errorCodeName}")
+                if (privado) {
+                    Toast.makeText(this@ReproductorActivity, "Este celular no reproduce ese formato aquí. Sácalo de Privados para abrirlo con otra app.", Toast.LENGTH_LONG).show()
+                    finish(); return
+                }
                 Toast.makeText(this@ReproductorActivity, "Este celular no reproduce ese formato aquí. Prueba con otra app.", Toast.LENGTH_LONG).show()
                 Compartir.abrirCon(this@ReproductorActivity, t); finish()
             }
@@ -99,7 +114,8 @@ class ReproductorActivity : ComponentActivity() {
         vista.controllerHideOnTouch = true
         if (t.tipo == Tipo.AUDIO) {
             vista.controllerShowTimeoutMs = 0
-            if (t.miniaturaLocal.isNotBlank()) vista.defaultArtwork = android.graphics.drawable.Drawable.createFromPath(t.miniaturaLocal)
+            if (privado) Boveda.miniatura(id)?.let { b -> vista.defaultArtwork = BitmapDrawable(resources, BitmapFactory.decodeByteArray(b, 0, b.size)) }
+            else if (t.miniaturaLocal.isNotBlank()) vista.defaultArtwork = android.graphics.drawable.Drawable.createFromPath(t.miniaturaLocal)
         }
         vista.setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { v ->
             cabecera.visibility = v
@@ -110,7 +126,7 @@ class ReproductorActivity : ComponentActivity() {
         p.prepare(); p.play()
     }
 
-    private val puedePip get() = tarea?.tipo == Tipo.VIDEO && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+    private val puedePip get() = !privado && tarea?.tipo == Tipo.VIDEO && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
 
     private fun parametrosPip() {
         if (!puedePip) return
@@ -137,11 +153,14 @@ class ReproductorActivity : ComponentActivity() {
         val casiFin = p.duration > 0 && p.currentPosition > p.duration - 8_000
         posiciones.edit().putLong(t.id, if (casiFin) 0 else p.currentPosition).apply()
         p.pause()
+        // Al salir de la app Privados se cierra, y con él lo que se estaba viendo
+        if (privado && !isChangingConfigurations) finish()
     }
 
     override fun onDestroy() { player?.release(); player = null; super.onDestroy() }
 
     companion object {
         fun intento(ctx: Context, t: Tarea): Intent = Intent(ctx, ReproductorActivity::class.java).putExtra("id", t.id)
+        fun intentoPrivado(ctx: Context, t: Tarea): Intent = intento(ctx, t).putExtra("privado", true)
     }
 }

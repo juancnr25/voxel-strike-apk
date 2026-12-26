@@ -15,7 +15,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1) + 310
-        versionName = "4.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
+        versionName = "4.1." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
 
         // El Xiaomi 12 es ARM64: solo empaquetamos esa arquitectura (APK más liviano).
         // -Pemulador compila para el emulador x86_64 donde se hacen las pruebas.

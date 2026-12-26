@@ -56,7 +56,7 @@ object Cola {
     }
 
     /** Quita lo que borraste desde otra app y suma lo que bajaste con la versión 3.1. */
-    fun sincronizarCarpeta() {
+    @Synchronized fun sincronizarCarpeta() {
         val conocidos = _t.value.filter { it.archivo.isNotBlank() }.map { it.archivo }.toSet()
         val medios = setOf("mp4", "mkv", "webm", "mov", "mp3", "m4a", "opus", "ogg", "flac")
         val nuevos = Motor.carpeta.listFiles().orEmpty()
@@ -65,7 +65,7 @@ object Cola {
                 val audio = f.extension.lowercase() in setOf("mp3", "m4a", "opus", "ogg", "flac")
                 val (seg, alto) = medir(f)
                 Tarea(id = UUID.randomUUID().toString(), url = "", titulo = f.nameWithoutExtension, duracion = seg,
-                    tipo = if (audio) Tipo.AUDIO else Tipo.VIDEO, etiqueta = if (alto > 0) "${alto}p" else "",
+                    tipo = if (audio) Tipo.AUDIO else Tipo.VIDEO, etiqueta = if (alto > 0) "${resComercial(alto)}p" else "",
                     contenedor = f.extension.lowercase(), fase = Fase.LISTA, bytes = f.length(), archivo = f.absolutePath,
                     creada = f.lastModified(), terminada = f.lastModified())
             }
@@ -73,6 +73,15 @@ object Cola {
             val yaEstan = l.map { it.archivo }.toSet()
             l.filter { it.fase != Fase.LISTA || File(it.archivo).exists() } + nuevos.filter { it.archivo !in yaEstan }
         }
+    }
+
+    /** Pone en Descargas un archivo que sale de Privados, sin pisar otro del mismo nombre. */
+    @Synchronized fun recibir(tmp: File, nombre: String, t: Tarea): File {
+        val base = nombre.substringBeforeLast('.'); val ext = nombre.substringAfterLast('.', "")
+        val destino = generateSequence(1) { it + 1 }.map { n -> File(Motor.carpeta, if (n == 1) nombre else "$base ($n).$ext") }.first { !it.exists() }
+        if (!tmp.renameTo(destino)) throw java.io.IOException("no se pudo escribir en Descargas")
+        _t.update { l -> l.filter { it.id != t.id } + t.copy(archivo = destino.absolutePath, fase = Fase.LISTA) }
+        return destino
     }
 
     fun buscar(id: String) = _t.value.firstOrNull { it.id == id }

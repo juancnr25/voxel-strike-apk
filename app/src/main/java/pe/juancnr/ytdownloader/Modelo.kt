@@ -47,7 +47,7 @@ data class Tarea(
     val paso: String = "",
 ) {
     val esFragmento get() = hasta > desde
-    val nombreVisible get() = titulo.ifBlank { sitio.ifBlank { hostDe(url) } }
+    val nombreVisible get() = tituloLimpio(titulo).ifBlank { sitio.ifBlank { hostDe(url) } }
 
     /** "1080p MP4", "MP3", … */
     val formatoVisible: String
@@ -73,7 +73,7 @@ data class Tarea(
                 miniatura = o.optString("miniatura"), miniaturaLocal = o.optString("miniaturaLocal"),
                 duracion = o.optInt("duracion"),
                 tipo = runCatching { Tipo.valueOf(o.optString("tipo")) }.getOrDefault(Tipo.VIDEO),
-                res = o.optInt("res", 1080), etiqueta = o.optString("etiqueta"),
+                res = o.optInt("res", 1080), etiqueta = etiquetaComercial(o.optString("etiqueta")),
                 contenedor = o.optString("contenedor", "mp4"), idiomaAudio = o.optString("idiomaAudio"),
                 subtitulos = o.optString("subtitulos"), subtitulosAuto = o.optBoolean("subtitulosAuto"),
                 sinPatrocinios = o.optBoolean("sinPatrocinios"),
@@ -123,6 +123,19 @@ data class EntradaLista(val url: String, val titulo: String, val autor: String, 
 data class InfoLista(val url: String, val titulo: String, val autor: String, val entradas: List<EntradaLista>)
 
 // ───────────────────────── Textos ─────────────────────────
+
+/** Facebook antepone las cuentas al título: "58K views · 2K reactions | Nombre del video". */
+const val CUENTAS_FACEBOOK = "(?i)^(?:[\\d.,]+\\s*(?:K|M|B|mil|mill?\\.?)?\\s*(?:de\\s+)?" +
+    "(?:views?|reactions?|shares?|comments?|likes?|plays?|vistas?|visualizaciones|reproducciones|reacciones|comentarios?|veces compartido|compartidos?|me gusta)" +
+    "\\s*[·•,]?\\s*)+[|｜]\\s*"
+private val CUENTAS = Regex(CUENTAS_FACEBOOK)
+
+fun tituloLimpio(s: String): String = s.replace(CUENTAS, "").ifBlank { s }
+
+/** Un video de 1278x718 se conoce como 720p. */
+fun resComercial(x: Int): Int = listOf(4320, 2160, 1440, 1080, 720, 480, 360, 240, 144).firstOrNull { kotlin.math.abs(x - it) * 100 <= it * 3 } ?: x
+
+private fun etiquetaComercial(e: String): String = e.removeSuffix("p").toIntOrNull()?.let { "${resComercial(it)}p" } ?: e
 
 fun hostDe(url: String): String =
     runCatching { java.net.URI(url).host.orEmpty().removePrefix("www.").removePrefix("m.") }.getOrDefault("")

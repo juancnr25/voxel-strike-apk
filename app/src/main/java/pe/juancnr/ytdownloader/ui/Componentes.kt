@@ -6,10 +6,12 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -237,9 +239,10 @@ fun <T> HojaOpciones(titulo: String, opciones: List<Pair<T, String>>, elegida: T
 
 // ───────────────────────── Fila de video ─────────────────────────
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun FilaVideo(modelo: Any?, titulo: String, dato: String, modifier: Modifier = Modifier, avance: Float? = null, colorDato: Color = Gris, alTocar: (() -> Unit)? = null, acciones: @Composable RowScope.() -> Unit = {}) =
-    Row(modifier.fillMaxWidth().then(if (alTocar != null) Modifier.clickable(onClick = alTocar) else Modifier).padding(start = 18.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+fun FilaVideo(modelo: Any?, titulo: String, dato: String, modifier: Modifier = Modifier, avance: Float? = null, colorDato: Color = Gris, alTocar: (() -> Unit)? = null, alMantener: (() -> Unit)? = null, elegida: Boolean = false, acciones: @Composable RowScope.() -> Unit = {}) =
+    Row(modifier.fillMaxWidth().background(if (elegida) RojoHondo else Color.Transparent).then(if (alTocar != null) Modifier.combinedClickable(onLongClick = alMantener, onClick = alTocar) else Modifier).padding(start = 18.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically) {
         ImagenConAvance(modelo, avance, Modifier.size(104.dp, 59.dp).clip(RoundedCornerShape(5.dp)))
         Spacer(Modifier.width(12.dp))
@@ -249,6 +252,48 @@ fun FilaVideo(modelo: Any?, titulo: String, dato: String, modifier: Modifier = M
         }
         acciones()
     }
+
+@Composable
+fun Casilla(si: Boolean, modifier: Modifier = Modifier) =
+    Box(modifier.padding(horizontal = 10.dp).size(26.dp).clip(RoundedCornerShape(7.dp)).background(if (si) Verde else Apagado), contentAlignment = Alignment.Center) { if (si) Icono(R.drawable.i_check, 17.dp, Negro) }
+
+/** Reemplaza el título mientras eliges varios archivos. */
+@Composable
+fun CabeceraEleccion(n: Int, dato: String, todos: Boolean, cerrar: () -> Unit, alTodos: () -> Unit) =
+    Row(Modifier.fillMaxWidth().padding(start = 6.dp, end = 18.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        BotonIcono(R.drawable.i_cerrar, "Dejar de elegir", color = Marfil, alTocar = cerrar)
+        Column(Modifier.weight(1f).padding(start = 4.dp)) {
+            Text(if (n == 1) "1 elegido" else "$n elegidos", style = Letra.video)
+            Text(dato, style = Letra.apoyo)
+        }
+        BotonClaro(if (todos) "Ninguno" else "Todos", oscuro = true, alTocar = alTodos)
+    }
+
+data class Accion(val texto: String, @DrawableRes val icono: Int, val color: Color = Marfil, val hacer: () -> Unit)
+
+/** Qué hacer con los elegidos, fijo abajo. */
+@Composable
+fun BarraAcciones(l: List<Accion>) = Row(Modifier.fillMaxWidth().background(Superficie).padding(horizontal = 6.dp, vertical = 6.dp)) {
+    l.forEach { a ->
+        Column(Modifier.weight(1f).clip(R12).clickable(role = Role.Button, onClick = a.hacer).heightIn(min = 60.dp).padding(vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically)) {
+            Icono(a.icono, 23.dp, a.color)
+            Text(a.texto, style = Letra.pestana, color = a.color, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+fun Confirmar(titulo: String, texto: String, accion: String, @DrawableRes icono: Int, cerrar: () -> Unit, hacer: () -> Unit) = Hoja(cerrar) {
+    Column(Modifier.padding(horizontal = 20.dp).padding(top = 4.dp, bottom = 10.dp)) {
+        Text(titulo, style = Letra.tarea)
+        Text(texto, Modifier.padding(top = 4.dp, bottom = 14.dp), style = Letra.apoyo)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            BotonClaro("Conservar", Modifier.weight(1f), oscuro = true, alTocar = cerrar)
+            BotonClaro(accion, Modifier.weight(1f), icono) { cerrar(); hacer() }
+        }
+    }
+}
 
 @Composable
 fun Titular(texto: String, modifier: Modifier = Modifier, estilo: TextStyle = Letra.grupo) = Text(texto, modifier, style = estilo)
