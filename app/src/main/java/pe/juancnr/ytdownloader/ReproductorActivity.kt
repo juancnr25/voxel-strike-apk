@@ -3,6 +3,7 @@ package pe.juancnr.ytdownloader
 import android.app.PictureInPictureParams
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Build
@@ -86,6 +87,10 @@ class ReproductorActivity : ComponentActivity() {
         vista.player = p
         vista.setShowSubtitleButton(true)
         vista.setShowNextButton(false); vista.setShowPreviousButton(false)
+        // Pantalla completa aunque tengas bloqueado el giro del celular
+        if (t.tipo == Tipo.VIDEO) vista.setFullscreenButtonClickListener { completa ->
+            requestedOrientation = if (completa && proporcion.toFloat() > 1f) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
         vista.controllerAutoShow = true
         vista.controllerHideOnTouch = true
         if (t.tipo == Tipo.AUDIO) {
