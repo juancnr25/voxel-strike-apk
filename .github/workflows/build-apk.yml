@@ -54,6 +54,7 @@ jobs:
           import android.os.Build;
           import android.os.Bundle;
           import android.view.WindowManager;
+          import androidx.activity.OnBackPressedCallback;
           import androidx.core.view.WindowCompat;
           import androidx.core.view.WindowInsetsCompat;
           import androidx.core.view.WindowInsetsControllerCompat;
@@ -69,6 +70,15 @@ jobs:
                           WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
                   }
                   ocultarBarras();
+                  // Botón Atrás: cierra la tienda, pausa o vuelve al menú; desde el menú minimiza el juego
+                  getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                      @Override
+                      public void handleOnBackPressed() {
+                          getBridge().eval("window.__back&&window.__back()", v -> {
+                              if (v != null && v.contains("exit")) moveTaskToBack(true);
+                          });
+                      }
+                  });
               }
 
               @Override
