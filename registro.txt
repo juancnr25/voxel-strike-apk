@@ -1,0 +1,8 @@
+--------- beginning of main
+12-26 02:22:52.448 I/YTD     ( 5419): yt-dlp 2026.12.12, QuickJS true, ffmpeg true
+12-26 02:23:06.639 I/YTD     ( 5419): Descargar MP4: Big_Buck_Bunny_720_10s_5MB
+12-26 02:23:10.468 I/YTD     ( 5419): Listo: Big_Buck_Bunny_720_10s_5MB.mp4 (5,0 MB)
+12-26 02:23:28.227 I/YTD     ( 5419): Descargar 720p MP4: Scramble up ur name & I’ll try to guess it😍❤️ #foryoupage #
+12-26 02:23:33.744 I/YTD     ( 5419): Listo: Scramble up ur name & I’ll try to guess it😍❤️ #foryoupage #petsoftikt... [720p].mp4 (1,5 MB)
+12-26 02:23:42.005 I/YTD     ( 6756): yt-dlp 2026.12.12, QuickJS true, ffmpeg true
+12-26 02:24:16.564 I/YTD     ( 7167): yt-dlp 2026.12.12, QuickJS true, ffmpeg true

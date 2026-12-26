@@ -1,0 +1,27 @@
+02:22:43 Performing Streamed Install
+Success
+02:22:52 Registro inicial: --------- beginning of main
+12-26 02:22:52.448 I/YTD     ( 5419): yt-dlp 2026.12.12, QuickJS true, ffmpeg true
+
+02:22:52 Motor: 12-26 02:22:52.448 I/YTD     ( 5419): yt-dlp 2026.12.12, QuickJS true, ffmpeg true
+02:22:54 == directo https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_5MB.mp4
+02:23:03   tras leer: ['Big_Buck_Bunny_720_10s_5MB', 'test-videos.co.uk', 'Video', 'Solo audio', 'Original', 'Descargar MP4', 'Descargar', 'Archivos', 'Ajustes']
+02:23:11   en curso: ['100', '%', '8,1 MB/s', 'Big_Buck_Bunny_720_10s_5MB', 'MP4, 5,0 MB de 5,0 MB', 'Pega otro link', 'Pegar', 'Descargar', 'Archivos', 'Ajustes']
+02:23:15   final: Listo ['Listo', 'Big_Buck_Bunny_720_10s_5MB', '720p MP4, 5,0 MB', 'Reproducir', 'Compartir', 'Pega otro link', 'Pegar', 'Descargar', 'Archivos', 'Ajustes']
+02:23:16 == tiktok https://www.tiktok.com/@scout2015/video/6718335390845095173
+02:23:25   tras leer: ['0:10', 'Scramble up ur name & I’ll try to guess it😍❤️ #foryoupage #petsoftikt...', 'Scout, Suki & Stella, TikTok', 'Video', 'Solo audio', '720p', '1,5 MB', '576p', '3,0 MB', 'Descargar solo un fragmento', 'Descargar 720p, 1,5 MB', 'Descargar', 'Archivos', 'Ajustes']
+02:23:32   en curso: ['Conectando', 'Scramble up ur name & I’ll try to guess it😍❤️ #foryoupage #petsoftikt...', '720p MP4, 1,5 MB', 'Pega otro link', 'Pegar', 'Descargar', 'Archivos', 'Ajustes']
+02:23:39   final: Listo ['Listo', 'Scramble up ur name & I’ll try to guess it😍❤️ #foryoupage #petsoftikt...', '720p MP4, 1,5 MB', 'Reproducir', 'Compartir', 'Pega otro link', 'Pegar', 'Descargar', 'Archivos', 'Ajustes']
+02:24:13 ['Privados', '1 archivo, 1,5 MB', 'Scramble up ur name & I’ll try to guess it😍❤️ #foryoupage #petsoftikt...', '720p MP4, 0:11, 1,5 MB', 'Descargar', 'Archivos', 'Ajustes']
+02:24:25 ['Pega el link\nde un video', 'youtube.com, tiktok.com, instagram.com…']
+02:24:40 interno: ['acf80ced-6da8-4af4-9f06-c1685cd82c02.bin', 'acf80ced-6da8-4af4-9f06-c1685cd82c02.min', 'indice']
+02:24:59 con protección: ['Privados', '1 archivo, 1,5 MB', 'Scramble up ur name & I’ll try to guess it😍❤️ #foryoupage #petsoftikt...']
+02:24:59 ventana segura: fl=LAYOUT_IN_SCREEN SECURE LAYOUT_INSET_DECOR SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+
+02:25:33 ['Crea tu contraseña', 'Los archivos que bloquees salen de la galería y de Descargas, y quedan cifrados dentro de la app.', 'Contraseña'] []
+02:25:49   NO ENCONTRADO: ^Opciones de Big_Buck
+02:26:02   NO ENCONTRADO: ^Bloquear con contraseña$
+02:26:16   NO ENCONTRADO: ^Contraseña$
+02:26:29   NO ENCONTRADO: ^Repite la contraseña$
+02:26:35 RESULTADO {'directo': True, 'tiktok': True, 'uno': True, 'limpieza': True, 'se cierra': True, 'empezar de nuevo': True, 'otra vez': False}
+02:26:35 caídas: 0
