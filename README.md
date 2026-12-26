@@ -6,7 +6,8 @@ Usa yt-dlp con Python 3.12, ffmpeg y QuickJS (el motor JavaScript que YouTube ex
 - Lee el link antes de bajar: título, miniatura y las calidades que existen, con su peso.
 - Cola de 1 a 3 descargas a la vez, con pausa, reanudar y reintento.
 - Fragmentos, listas, subtítulos en español, idioma del audio, cookies.txt.
-- Archivos: buscar, reproducir (ventana flotante y pantalla completa), compartir y borrar.
+- Archivos: buscar, elegir varios, reproducir (ventana flotante y pantalla completa), compartir y borrar.
+- Privados: los archivos bloqueados se cifran (AES-256) y se abren con contraseña o huella (`Boveda.kt`).
 - Los archivos quedan en `Download/YT_DOWNLOADER`.
 - El motor yt-dlp se actualiza solo cada semana; el APK trae el del día en que se compila.
 

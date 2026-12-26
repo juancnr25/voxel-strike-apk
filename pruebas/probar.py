@@ -104,9 +104,27 @@ def menor(): tocar("^360p$")
 def audio(): tocar("^Solo audio$"); time.sleep(.6)
 sh("settings put global ytd_capturas 1")
 
+di("== registrar una huella en el emulador")
+try:
+    di(sh("locksettings set-pin 1234").strip())
+    sh("am start -a android.settings.FINGERPRINT_ENROLL"); time.sleep(4)
+    for paso in range(14):
+        l = nodos(); tx = [a["text"] for a in l if a.get("text")]
+        di("  ", tx[:5])
+        if buscar("(?i)PIN", l) and not buscar("(?i)fingerprint", l) or buscar("(?i)(re-?enter|confirm).*PIN", l): sh("input text 1234; input keyevent 66"); time.sleep(3); continue
+        if buscar("(?i)^(done|next)$", l): tocar("(?i)^(done|next)$", 3); break
+        b = buscar("(?i)^(more|i agree|agree|start|got it)$", l)
+        if b: tocar("(?i)^(more|i agree|agree|start|got it)$", 3); time.sleep(1.5); continue
+        for _ in range(4): adb("emu", "finger", "touch", "1"); time.sleep(.5); adb("emu", "finger", "remove"); time.sleep(.5)
+    foto("huella-registro")
+except Exception as e: di("  huella:", e)
+sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(2)
+
 casos = {}
 casos["directo"] = ciclo("directo", "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_5MB.mp4", listo=60, fotos=(1,))
 casos["tiktok"] = ciclo("tiktok", "https://www.tiktok.com/@scout2015/video/6718335390845095173", listo=90, fotos=(1,))
+casos["ted"] = ciclo("ted", "https://www.ted.com/talks/tim_urban_inside_the_mind_of_a_master_procrastinator", antes=menor, listo=300, fotos=(3,))
+casos["tedaudio"] = ciclo("tedaudio", "https://www.ted.com/talks/julian_treasure_how_to_speak_so_that_people_want_to_listen", antes=audio, listo=300, fotos=(3,))
 # El título que la 3.1 dejaba en los videos de Facebook, puesto en la lista de la app
 import json
 time.sleep(1); sh(f"am force-stop {PKG}")
@@ -115,25 +133,60 @@ for t in l:
     if t["titulo"].startswith("Big_Buck"): t["titulo"] = "58K views · 2K reactions ｜ VEGA contra Blanka"; t["etiqueta"] = "718p"
 subprocess.run(["adb", "shell", f"run-as {PKG} sh -c 'cat > files/tareas.json'"], input=json.dumps(l).encode())
 sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(4)
-antes = sumas()
-tocar("^Archivos$"); time.sleep(1); tocar("^Opciones de Scramble"); time.sleep(.8); foto("menu"); tocar("^Bloquear con contraseña$"); time.sleep(1.5); foto("crear")
-escribir("^Contraseña$", "7391"); escribir("^Repite la contraseña$", "7391"); sh("input keyevent 66"); time.sleep(4); foto("privados"); di(textos())
-casos["uno"] = bool(buscar("^1 archivo,"))
-sh(f"am force-stop {PKG}"); sh(f"run-as {PKG} sh -c 'echo resto > files/privados/abc.tmp; echo resto > files/privados/def.bin'")
-sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(3); foto("reabierta")
-# Las teclas de adb sacan al emulador del modo táctil y Android enfoca el primer campo
-if not buscar("^Archivos$"): sh("input keyevent 4"); time.sleep(1)
-di(textos()[:2])
-tocar("^Archivos$"); tocar("^Privados$"); time.sleep(1.5); escribir("^Contraseña$", "7391"); sh("input keyevent 66"); time.sleep(3)
-l = sh(f"run-as {PKG} ls files/privados").split(); di("interno:", l); casos["limpieza"] = "abc.tmp" not in l and "def.bin" not in l and len(l) == 3 and bool(buscar("^1 archivo,"))
-sh("settings put global ytd_capturas 0"); tocar("^Volver a Archivos$"); time.sleep(1); tocar("^Privados$"); time.sleep(2); escribir("^Contraseña$", "7391"); sh("input keyevent 66"); time.sleep(3)
-di("con protección:", textos()[:3]); foto("protegida"); di("ventana segura:", sh("dumpsys window windows | grep -A25 'MainActivity' | grep -m1 -oE 'fl=.*'"))
-if tocar("^Scramble"): time.sleep(3); foto("protegida-video"); sh("input keyevent 4"); time.sleep(1.5)
-sh("input keyevent 3"); time.sleep(2); sh(f"am start -n {PKG}/.MainActivity"); time.sleep(2.5); foto("al-volver"); casos["se cierra"] = bool(buscar("^Contraseña$"))
-sh("settings put global ytd_capturas 1"); sh("input keyevent 4"); time.sleep(.8); tocar("^Privados$"); time.sleep(1.5)
-tocar("^Olvidé mi contraseña$"); time.sleep(.8); foto("olvide"); tocar("^Borrar Privados$"); time.sleep(.6); foto("olvide-borrar"); tocar("^Borrar todo$"); time.sleep(1.5); foto("reinicio"); l = sh(f"run-as {PKG} ls files/privados").split(); di(textos()[:3], l); casos["empezar de nuevo"] = bool(buscar("^Crea tu contraseña$")) and not l
-sh("input keyevent 4"); time.sleep(1); tocar("^Opciones de Big_Buck"); time.sleep(.8); tocar("^Bloquear con contraseña$"); time.sleep(1.5)
-escribir("^Contraseña$", "nueva88"); escribir("^Repite la contraseña$", "nueva88"); sh("input keyevent 66"); time.sleep(4); foto("otra-vez"); casos["otra vez"] = bool(buscar("^1 archivo,"))
+antes = sumas(); di("antes:", antes); di("galería antes:", galeria())
+tocar("^Archivos$"); time.sleep(1.5); foto("archivos"); di("archivos:", textos())
+mantener("^Inside the mind"); foto("elegir"); tocar("^Todos$"); foto("elegir-todos"); di("elegidos:", textos()[:4])
+tocar("^Bloquear$"); time.sleep(1.5); foto("crear-clave"); di("crear:", textos())
+escribir("^Contraseña$", "clave123"); escribir("^Repite la contraseña$", "clave12"); foto("crear-distintas"); sh("input text 3"); time.sleep(.5); sh("input keyevent 4"); time.sleep(.8); foto("crear-lista")
+tocar("^Crear contraseña$"); time.sleep(2.5); foto("crear-huella"); di("tras crear:", textos()[:8])
+adb("emu", "finger", "touch", "1"); time.sleep(1); adb("emu", "finger", "remove")
+esperar("^4 archivos", 60); time.sleep(2); foto("privados"); di("privados:", textos())
+di("carpeta:", sh("ls -la /sdcard/Download/YT_DOWNLOADER")); di("galería después:", galeria())
+di("interno:", sh(f"run-as {PKG} ls -la files/privados"))
+di("títulos a la vista dentro de la app:", repr(sh(f"run-as {PKG} grep -rlE 'Inside the mind|VEGA|Scramble' files shared_prefs cache")))
+di("miniaturas sueltas:", repr(sh(f"run-as {PKG} ls files/miniaturas")))
+mantener("^How to speak"); foto("privados-elegir"); sh("input keyevent 4"); time.sleep(.8)
+if tocar("^Inside the mind"):
+    time.sleep(3); foto("privado-video"); time.sleep(4); sh("input tap 540 700"); time.sleep(.5); sh("input tap 800 2172"); time.sleep(4); foto("privado-salto"); time.sleep(1)
+    sh("input keyevent 3"); time.sleep(2)
+    sh(f"am start -n {PKG}/.MainActivity"); time.sleep(3); foto("volver"); di("al volver:", textos())
+di("== huella"); adb("emu", "finger", "touch", "1"); time.sleep(1); adb("emu", "finger", "remove"); time.sleep(2); foto("abrir-huella"); di("con huella:", textos()[:6])
+if buscar("^4 archivos"): casos["huella"] = True; sh("input keyevent 3"); time.sleep(1.5); sh(f"am start -n {PKG}/.MainActivity"); time.sleep(2.5)
+if buscar("(?i)usar contraseña"): tocar("(?i)usar contraseña"); time.sleep(1)
+foto("puerta"); di("puerta:", textos())
+for k in range(5):
+    escribir("^Contraseña$", "mala"); sh("input keyevent 66"); time.sleep(3); 
+    if k in (0, 4): foto(f"mala-{k}")
+    di("  intento", k + 1, [t for t in textos() if "ontraseña" in t or "intentos" in t])
+time.sleep(32); escribir("^Contraseña$", "clave123"); sh("input keyevent 66"); time.sleep(3); foto("abierta"); di("con la correcta:", textos()[:5])
+casos["clave"] = bool(buscar("^4 archivos"))
+tocar("^Opciones de Privados$"); time.sleep(.8); foto("opciones"); tocar("^Cambiar contraseña$"); time.sleep(1); foto("cambiar")
+escribir("^Contraseña$", "otra456"); escribir("^Repite la contraseña$", "otra456"); sh("input keyevent 66"); time.sleep(3); di("tras cambiar:", textos()[:5])
+sh("input keyevent 4"); time.sleep(1); tocar("^Privados$"); time.sleep(2)
+if buscar("(?i)usar contraseña"): tocar("(?i)usar contraseña"); time.sleep(1)
+escribir("^Contraseña$", "clave123"); sh("input keyevent 66"); time.sleep(3); di("con la vieja:", [t for t in textos() if "ncorrecta" in t])
+escribir("^Contraseña$", "otra456"); sh("input keyevent 66"); time.sleep(3); casos["cambio"] = bool(buscar("^4 archivos"))
+di("== cerrar la app a mitad de sacar todo"); mantener("^How to speak"); tocar("^Todos$"); tocar("^Quitar bloqueo$"); time.sleep(.3); foto("sacando")
+f = time.time() + 60
+while time.time() < f and len(sumas()) < 4: time.sleep(1.5)
+time.sleep(2); foto("privados-vacio"); di("privados al final:", textos())
+despues = sumas(); casos["identicos"] = despues == antes and len(antes) == 4
+di("idénticos:", casos["identicos"], [k for k in antes if antes.get(k) != despues.get(k)])
+di("galería al final:", galeria()); di("interno al final:", sh(f"run-as {PKG} ls files/privados"))
+sh("input keyevent 4"); time.sleep(1.5); foto("archivos-final"); di("archivos:", textos())
+di("== cerrar la app a mitad de un bloqueo")
+mantener("^Inside the mind"); tocar("^Bloquear$"); time.sleep(2)
+if buscar("(?i)usar contraseña"): tocar("(?i)usar contraseña"); time.sleep(1)
+escribir("^Contraseña$", "otra456"); sh("input keyevent 66")
+f = time.time() + 15
+while time.time() < f and ".tmp" not in sh(f"run-as {PKG} ls files/privados"): pass
+sh(f"am force-stop {PKG}"); di("  al cortar:", sh(f"run-as {PKG} ls -la files/privados").split("\n"), [k for k in sumas()])
+ahora = sumas(); casos["corte seguro"] = all(ahora.get(k) == v for k, v in antes.items()); di("  originales intactos:", casos["corte seguro"])
+sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(3); tocar("^Archivos$"); tocar("^Privados$"); time.sleep(2)
+if buscar("(?i)usar contraseña"): tocar("(?i)usar contraseña"); time.sleep(1)
+escribir("^Contraseña$", "otra456"); sh("input keyevent 66"); time.sleep(3); di("  al abrir:", textos()[:3], sh(f"run-as {PKG} ls files/privados").split())
+sh("input keyevent 4"); time.sleep(1)
+sh("settings put global ytd_capturas 0"); tocar("^Privados$"); time.sleep(2.5); foto("protegida")
 di("RESULTADO", casos)
 open("salida/registro.txt", "w").write(registro())
 c = adb("logcat", "-d", "-b", "crash"); open("salida/caidas.txt", "w").write(c); di("caídas:", c.count("FATAL EXCEPTION"))
