@@ -87,11 +87,19 @@ class DescargaService : Service() {
             // Las que llegan por Compartir directo o de una lista todavía no tienen datos completos
             var t = Cola.buscar(id) ?: return
             if (!t.completa) t = completar(t)
+            Cola.yaDescargada(t)?.let { ya ->
+                Registro.anotar("Ese video ya estaba descargado en ${ya.formatoVisible}")
+                Cola.descartar(t)
+                avisarFin(ya)
+                return
+            }
             guardarMiniatura(t)
             t = Cola.buscar(id) ?: return
-            Registro.anotar("Descargar ${t.formatoVisible}: ${t.nombreVisible.take(60)}")
+            // El registro no guarda títulos: seguirían a la vista después de pasar un video a Privados
+            Registro.anotar("Descargar de ${t.sitio.ifBlank { hostDe(t.url) }}: ${t.formatoVisible}")
 
-            val archivo = Motor.descargar(t, detener) { a ->
+            // Si la app se cerró justo después de guardar el archivo, no hace falta bajarlo de nuevo
+            val archivo = File(t.archivo).takeIf { t.archivo.isNotBlank() && it.exists() } ?: Motor.descargar(t, detener) { a ->
                 Cola.cambiar(id) {
                     it.copy(
                         fase = if (a.paso.isBlank()) Fase.DESCARGANDO else Fase.PROCESANDO,
@@ -108,7 +116,7 @@ class DescargaService : Service() {
                     contenedor = archivo.extension.lowercase(), duracion = if (segundos > 0) segundos else it.duracion,
                     etiqueta = it.etiqueta.ifBlank { if (it.tipo == Tipo.VIDEO && lado > 0) "${resComercial(lado)}p" else "" }, terminada = System.currentTimeMillis(), paso = "", error = "", detalle = "")
             }
-            Registro.anotar("Listo: ${archivo.name} (${pesoVisible(archivo.length())})")
+            Registro.anotar("Listo: ${archivo.extension.uppercase()}, ${pesoVisible(archivo.length())}")
             avisarFin(Cola.buscar(id) ?: return)
         } catch (e: Detenida) {
             atenderPedido(id)

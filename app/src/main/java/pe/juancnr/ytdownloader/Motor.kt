@@ -49,6 +49,7 @@ object Motor {
 
     /** Archivos a medio bajar: una carpeta por tarea, para poder pausar y reanudar. */
     fun temporal(id: String) = File(File(carpeta, "tmp"), id)
+    private fun terminados(id: String) = File(temporal(id), "listo")
 
     suspend fun preparar(ctx: Context, alcance: CoroutineScope) {
         app = ctx.applicationContext
@@ -322,7 +323,8 @@ object Motor {
             if (t.esFragmento) append(" [${tiempoVisible(t.desde)} a ${tiempoVisible(t.hasta)}]".replace(':', '.'))
         }
         val r = base(t.url)
-            .addOption("-P", "home:${carpeta.absolutePath}")
+            // Termina en una carpeta propia: así yt-dlp no confunde este video con otro del mismo título
+            .addOption("-P", "home:${terminados(t.id).absolutePath}")
             .addOption("-P", "temp:${tmp.absolutePath}")
             .addOption("-o", "%(title).120B$sufijo.%(ext)s")
             .addOption("--windows-filenames")
@@ -387,8 +389,9 @@ object Motor {
                 }
                 val f = lector.archivo?.let(::File)?.takeIf { it.exists() }
                     ?: throw FalloDescarga("La descarga terminó, pero el archivo no aparece.", lector.ultimas.joinToString("\n"))
+                val final = Cola.publicar(t.id, f)
                 temporal(t.id).deleteRecursively()
-                return f
+                return final
             } catch (e: YoutubeDL.CanceledException) {
                 throw Detenida()
             } catch (e: InterruptedException) {
@@ -396,7 +399,7 @@ object Motor {
             } catch (e: YoutubeDLException) {
                 if (detener()) throw Detenida()
                 val d = lineaError(e.message)
-                Registro.anotar("${t.nombreVisible.take(40)}: $d")
+                Registro.anotar("${t.sitio.ifBlank { hostDe(t.url) }}: $d")
                 ultimo = FalloDescarga(traducir(d, t.url), d)
                 if (!esBloqueo(d)) break
             }

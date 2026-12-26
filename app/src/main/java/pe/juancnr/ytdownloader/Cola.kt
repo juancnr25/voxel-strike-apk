@@ -40,12 +40,30 @@ object Cola {
         _t.value = runCatching {
             val a = JSONArray(String(disco.readFully()))
             (0 until a.length()).mapNotNull { i -> runCatching { Tarea.deJson(a.getJSONObject(i)) }.getOrNull() }
-        }.getOrDefault(emptyList())
+        }.getOrDefault(emptyList()).let(::separar)
         alcance.launch {
             // Solo se escribe cuando cambia algo que vale la pena guardar, no con cada avance
             _t.map { l -> JSONArray(l.map { it.aJson() }).toString() }.distinctUntilChanged().debounce(300).collect(::escribir)
         }
         alcance.launch { sincronizarCarpeta() }
+    }
+
+    /**
+     * Hasta la 4.1.4, un video con el mismo título que otro no se bajaba y quedaba apuntando al archivo del primero.
+     * El que terminó antes es el verdadero; los demás pasan a error para que se puedan reintentar.
+     */
+    private fun separar(l: List<Tarea>): List<Tarea> {
+        val duenos = l.filter { it.fase == Fase.LISTA && it.archivo.isNotBlank() }.groupBy { it.archivo }
+            .mapValues { (_, g) -> g.minBy { it.terminada } }
+        return l.mapNotNull { t ->
+            val d = duenos[t.archivo]
+            when {
+                t.fase != Fase.LISTA || d == null || d.id == t.id -> t
+                t.url.isBlank() || t.url == d.url -> null   // el mismo video, anotado dos veces
+                else -> t.copy(fase = Fase.ERROR, archivo = "", bytes = 0, progreso = 0f, terminada = 0,
+                    error = "Este video no se bajó: tenía el mismo título que otro. Toca Reintentar.")
+            }
+        }
     }
 
     @Synchronized private fun escribir(json: String) {
@@ -75,10 +93,30 @@ object Cola {
         }
     }
 
+    /** Muchos sitios repiten el título ("Video by…"): el segundo se llama "título (2)". */
+    private fun libre(nombre: String): File {
+        val base = nombre.substringBeforeLast('.'); val ext = nombre.substringAfterLast('.', "")
+        return generateSequence(1) { it + 1 }.map { n -> File(Motor.carpeta, if (n == 1) nombre else "$base ($n).$ext") }.first { !it.exists() }
+    }
+
+    /** Pasa a Descargas un video recién bajado, sin pisar otro. La tarea anota su archivo en el mismo paso. */
+    @Synchronized fun publicar(id: String, f: File): File {
+        val destino = libre(f.name)
+        if (!f.renameTo(destino)) throw FalloDescarga("El video bajó, pero no se pudo guardar en Descargas. Reintenta.", destino.name)
+        cambiar(id) { it.copy(archivo = destino.absolutePath) }
+        return destino
+    }
+
+    /** El mismo video en el mismo formato, ya descargado y todavía en el teléfono. */
+    fun yaDescargada(t: Tarea) = _t.value.firstOrNull {
+        it.id != t.id && it.fase == Fase.LISTA && it.url == t.url && it.tipo == t.tipo && it.contenedor == t.contenedor &&
+            (it.etiqueta == t.etiqueta || t.etiqueta.isBlank()) && it.desde == t.desde && it.hasta == t.hasta && it.idiomaAudio == t.idiomaAudio &&
+            it.subtitulos == t.subtitulos && it.sinPatrocinios == t.sinPatrocinios && File(it.archivo).exists()
+    }
+
     /** Pone en Descargas un archivo que sale de Privados, sin pisar otro del mismo nombre. */
     @Synchronized fun recibir(tmp: File, nombre: String, t: Tarea): File {
-        val base = nombre.substringBeforeLast('.'); val ext = nombre.substringAfterLast('.', "")
-        val destino = generateSequence(1) { it + 1 }.map { n -> File(Motor.carpeta, if (n == 1) nombre else "$base ($n).$ext") }.first { !it.exists() }
+        val destino = libre(nombre)
         if (!tmp.renameTo(destino)) throw java.io.IOException("no se pudo escribir en Descargas")
         _t.update { l -> l.filter { it.id != t.id } + t.copy(archivo = destino.absolutePath, fase = Fase.LISTA) }
         return destino
