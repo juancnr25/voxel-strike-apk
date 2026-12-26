@@ -51,11 +51,14 @@ for t in l:
 sp.run(["adb", "shell", f"run-as {PKG} sh -c 'cat > files/tareas.json'"], input=json.dumps(l).encode()); sh(f"rm '{D}/Video by prueba (2).mp4'")
 sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(5); foto("reparado"); di(textos()); ver("reparado"); casos["avisa el que faltaba"] = bool(buscar("mismo título que otro"))
 tocar("^Reintentar$"); casos["reintenta"] = esperar("^Listo$", 60) == "Listo"; foto("reintentado"); ver("reintentado")
-casos["recuperado"] = seg("Video by prueba (2).mp4") == 14 and seg("Video by prueba.mp4") == 8 and len({t["archivo"] for t in tareas()}) == len(tareas())
+casos["recuperado"] = seg("Video by prueba [360p].mp4") == 14 and seg("Video by prueba.mp4") == 8 and len({t["archivo"] for t in tareas()}) == len(tareas())
 tocar("^Archivos$"); time.sleep(1.5); foto("archivos"); di(textos())
 antes = sumas(); tocar("^Opciones de Video by prueba"); time.sleep(.8); tocar("^Bloquear con contraseña$"); time.sleep(1.5)
-escribir("^Contraseña$", "7391"); escribir("^Repite la contraseña$", "7391"); sh("input keyevent 66"); time.sleep(4); foto("privados"); di(textos()); casos["bloquea uno solo"] = len(archivos()) == 4
-tocar("^Opciones de Video by prueba"); time.sleep(.8); tocar("Quitar bloqueo"); time.sleep(3); casos["vuelve idéntico"] = sorted(sumas().values()) == sorted(antes.values()) and len(antes) == 5; ver("fin")
+escribir("^Contraseña$", "7391"); escribir("^Repite la contraseña$", "7391"); sh("input keyevent 66"); time.sleep(4)
+if buscar("^Usar contraseña$"): tocar("^Usar contraseña$"); time.sleep(1.5)
+foto("privados"); di(textos()); casos["bloquea uno solo"] = len(archivos()) == 4
+adb("push", "/tmp/w/r1.mp4", f"{D}/Video by prueba [360p].mp4")   # otro video ocupó su nombre mientras estaba bloqueado
+tocar("^Opciones de Video by prueba"); time.sleep(.8); tocar("Quitar bloqueo"); time.sleep(3); d = sumas(); di(antes, d); casos["vuelve idéntico"] = len(antes) == 5 and set(antes.values()) <= set(d.values()) and len(d) == 6; ver("fin")
 sh("input keyevent 4"); time.sleep(1); tocar("^Descargar$")
 casos["tiktok"] = ciclo("tiktok", "https://www.tiktok.com/@scout2015/video/6718335390845095173", listo=90, fotos=())
 casos["ted"] = ciclo("ted", "https://www.ted.com/talks/derek_sivers_how_to_start_a_movement", antes=menor, listo=120, fotos=()); ver("reales")
