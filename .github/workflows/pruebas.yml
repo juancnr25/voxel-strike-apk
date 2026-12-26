@@ -31,11 +31,14 @@ jobs:
           NAVEGADOR=webkit timeout 400 python pruebas/pantallas.py 393x740 > salida/webkit.txt 2>&1 || true
           tail -30 salida/webkit.txt; mkdir -p salida/webkit && cp /tmp/cap/*.png salida/webkit/ || true
         if: always()
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: motor, path: salida }
+      - if: always()
+        run: bash pruebas/guardar.sh motor
+        env: { GT: "${{ github.token }}", RP: "${{ github.repository }}" }
   iphone:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix: { os: [macos-14, macos-15-intel, macos-26] }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -47,17 +50,6 @@ jobs:
           bash pruebas/preparar.sh $PWD/pruebas; mkdir -p salida
           (python pruebas/servir.py > /dev/null 2>&1 &) ; sleep 1
           python pruebas/simulador.py 2>&1 | tee salida/simulador.txt
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: iphone, path: salida }
-  capturas:
-    needs: [motor, iphone]
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { path: salida }
-      - run: |
-          cd salida && git init -q -b yt-v4-capturas && git add -A
-          git -c user.name=pruebas -c user.email=pruebas@users.noreply.github.com commit -qm "Corrida ${{ github.run_number }}" --allow-empty
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" yt-v4-capturas
+      - if: always()
+        run: bash pruebas/guardar.sh ${{ matrix.os }}
+        env: { GT: "${{ github.token }}", RP: "${{ github.repository }}" }

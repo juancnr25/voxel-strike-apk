@@ -65,7 +65,7 @@ if __name__=="__main__":
     antes={x:hashlib.sha256(open(f+x,"rb").read()).hexdigest() for x in os.listdir(f) if os.path.isfile(f+x)}; ids=[x["id"] for x in est()["tareas"]]
     ok("crear",post("crear_clave",clave="clave123")["r"]["ok"]); t0=time.time(); post("bloquear",ids=ids); e=esperar(lambda e:len(e["bov"]["items"])==4 and not e["bov"]["trabajo"],60,"bloquear"); print(f"   {sum(x['bytes'] for x in e['bov']['items'])/1e6:.0f} MB en {time.time()-t0:.1f} s", e["aviso"])
     ok("carpeta vacía",not [x for x in os.listdir(f) if os.path.isfile(f+x)] and not e["tareas"]); pv=C+"/Library/YT_DOWNLOADER/privados/"; print("  ",sorted(os.listdir(pv)))
-    ok("ningún título a la vista",subprocess.run(["grep","-rlE","pelicula|MPEG|ftyp|Lavf",C+"/Library/YT_DOWNLOADER","--include=*.bin","--include=*.min","--include=indice","--include=tareas.json","--include=llave.json"],capture_output=True,text=True).stdout=="")
+    g=subprocess.run(["grep","-rlaE","pelicula|testsrc|Lavf5|isomiso2",C+"/Library/YT_DOWNLOADER","--exclude-dir=cache"],capture_output=True,text=True).stdout; ok("ningún título a la vista "+g,g=="")
     q=get(U+"pm/"+v["id"],{"Range":"bytes=1000001-1400000"}); ok("rango descifrado",q.read()==d[1000001:1400001]); ok("todo descifrado",get(U+"pm/"+v["id"]).read()==d); ok("miniatura cifrada",get(U+"pmini/"+v["id"]).read()[:3]==b"\xff\xd8\xff")
     post("cerrar_privados"); ok("cerrado no entrega nada",cod(U+"pm/"+v["id"])==404 and cod(U+"pmini/"+v["id"])==404 and est()["bov"]["items"]==[])
     print("   intentos:",[post("abrir_clave",clave="mala")["r"] for _ in range(5)],post("abrir_clave",clave="clave123")["r"])

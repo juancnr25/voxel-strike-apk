@@ -497,6 +497,9 @@ def leer_lista(url, o):
     return {"tipo": "lista", "url": url, "titulo": o.get("title") or "Lista", "autor": o.get("channel") or o.get("uploader") or "", "entradas": ent}
 
 
+RAROS = ("ogv", "ogg", "avi", "wmv", "mpg", "mpeg", "rm", "divx")   # el iPhone no los reproduce
+
+
 def orden_codec(v):
     """Primero lo que cualquier iPhone reproduce y guarda en Fotos."""
     v = (v or "").lower()
@@ -519,6 +522,7 @@ def leer_video(url, o):
         b = f.get("filesize") or f.get("filesize_approx")
         return int(b) if b else int((f.get("tbr") or 0) * 125 * dur)
 
+    fs = [f for f in fs if f.get("ext") not in RAROS] or fs
     audios = [f for f in fs if f.get("vcodec") == "none"]
     videos = [f for f in fs if f.get("vcodec") != "none"]
     por_idioma = {}
@@ -653,7 +657,8 @@ def argumentos_descarga(t, clientes, simple):
     elif ff:
         # H.264 primero: es lo que Fotos acepta en cualquier iPhone. VP9 queda solo como último recurso
         aud = [f"[language={i}]", ""] if i else [""]
-        f = "/".join([f"bv*[vcodec!^=?vp]+ba{x}" for x in aud] + ["b[vcodec!^=?vp]", "bv*+ba", "b"])
+        no = "[vcodec!^=?vp]" + "".join(f"[ext!={x}]" for x in RAROS)
+        f = "/".join([f"bv*{no}+ba{x}" for x in aud] + ["b" + no, "bv*+ba", "b"])
         a += ["-f", f, "-S", (f"res:{t['res']}," if t["res"] else "res,") + "vcodec:h264,fps,acodec:aac", "--merge-output-format", "mp4",
               "--remux-video", "webm>mp4/mkv>mp4/flv>mp4/ts>mp4/m4v>mp4/3gp>mp4"]
         if not simple:
@@ -1359,6 +1364,7 @@ class Boveda:
                 if not quitar(origen):
                     raise OSError("no se pudo quitar el original")
                 app.descartar(t)
+                app.guardar()   # el título no espera en la lista de siempre
                 bien += 1
             except Exception as e:
                 quitar(tmp)
