@@ -1,11 +1,16 @@
-# YT_DOWNLOADER para Android (Xiaomi 12)
+# YT_DOWNLOADER 4 para Android (Xiaomi 12)
 
-Versión Android de YT_DOWNLOADER v3.1. Usa yt-dlp con Python 3.12, ffmpeg y QuickJS
-(motor JavaScript que YouTube exige desde nov-2025; sin él aparece el error 403).
+Descarga video o audio de YouTube, TikTok, Instagram, Facebook, X y los demás sitios de yt-dlp.
+Usa yt-dlp con Python 3.12, ffmpeg y QuickJS (el motor JavaScript que YouTube exige desde nov-2025).
 
-- Compila solo con GitHub Actions en cada push: el APK queda en **Releases**.
-- Comparte un video desde la app de YouTube → **YT_DOWNLOADER** y se llena el link.
-- Los archivos se guardan en `Download/YT_DOWNLOADER`.
-- Si YouTube vuelve a dar 403: botón **ACTUALIZAR MOTOR** (canal nightly si estable no basta).
+- Lee el link antes de bajar: título, miniatura y las calidades que existen, con su peso.
+- Cola de 1 a 3 descargas a la vez, con pausa, reanudar y reintento.
+- Fragmentos, listas, subtítulos en español, idioma del audio, cookies.txt.
+- Archivos: buscar, reproducir (ventana flotante y pantalla completa), compartir y borrar.
+- Los archivos quedan en `Download/YT_DOWNLOADER`.
+- El motor yt-dlp se actualiza solo cada semana; el APK trae el del día en que se compila.
 
-La firma (`firma/`) es fija para que cada build se instale encima de la anterior sin desinstalar.
+`build.yml` compila y firma el APK en cada push a `yt-downloader-android` y lo publica en **Releases**.
+`pruebas.yml` maneja la app en un emulador con descargas reales (`pruebas/probar.py`) en cada push a `yt-v4-dev`.
+
+La firma (`firma/`) es fija para que cada versión se instale encima de la anterior sin desinstalar.
