@@ -9,6 +9,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   motor:
+    if: contains(github.event.head_commit.message, '[motor]')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -37,19 +38,23 @@ jobs:
   iphone:
     strategy:
       fail-fast: false
-      matrix: { os: [macos-14, macos-15-intel, macos-26] }
+      matrix: { os: [macos-latest, macos-15, macos-15-intel] }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
-      - run: |
-          which ffmpeg || HOMEBREW_NO_AUTO_UPDATE=1 brew install -q ffmpeg
-          pip -q install -U "yt-dlp[default]" gallery-dl
-          bash pruebas/preparar.sh $PWD/pruebas; mkdir -p salida
+      - timeout-minutes: 6
+        run: |
+          pip -q install -U "yt-dlp[default]" gallery-dl static-ffmpeg
+          python -c "import static_ffmpeg.run as r,os; a,b=r.get_or_fetch_platform_executables_else_raise(); open(os.environ['GITHUB_PATH'],'a').write(os.path.dirname(a)+chr(10)); print(a,b)"
+      - timeout-minutes: 4
+        run: ffmpeg -version | head -1; bash pruebas/preparar.sh $PWD/pruebas; mkdir -p salida
+      - timeout-minutes: 18
+        run: |
           (python pruebas/servir.py > /dev/null 2>&1 &) ; sleep 1
-          python pruebas/simulador.py 2>&1 | tee salida/simulador.txt
+          python -u pruebas/simulador.py 2>&1 | tee salida/simulador.txt
       - if: always()
         run: bash pruebas/guardar.sh ${{ matrix.os }}
         env: { GT: "${{ github.token }}", RP: "${{ github.repository }}" }

@@ -19,7 +19,8 @@ def js(c,s=25):
     return json.loads(resp[0])
 def sim(*a,**k): return subprocess.run(["xcrun","simctl",*a],capture_output=True,text=True,timeout=k.get("t",240)).stdout
 n=[0]
-def foto(q): time.sleep(.9); n[0]+=1; sim("io",D,"screenshot",f"{S}/{n[0]:02d}-{q}.png")
+T0=time.time()
+def foto(q): time.sleep(.9); n[0]+=1; sim("io",D,"screenshot",f"{S}/{n[0]:02d}-{q}.png"); print(f"[{time.time()-T0:.0f} s] {q}",flush=True)
 def elegir(pat):
     for r,l in json.loads(sim("list","devices","available","-j"))["devices"].items():
         for d in l:
