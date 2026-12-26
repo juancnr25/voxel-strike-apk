@@ -60,7 +60,11 @@ class ReproductorActivity : ComponentActivity() {
         findViewById<View>(R.id.compartir).setOnClickListener { startActivity(Compartir.intento(this, t)) }
         ViewCompat.setOnApplyWindowInsetsListener(cabecera) { v, i ->
             val b = i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            v.setPadding(b.left, b.top, b.right, 0); i
+            v.setPadding(b.left, b.top, b.right, 0)
+            // Los controles quedan por encima de los botones de Android, aunque estén ocultos en ese momento
+            val n = i.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout())
+            vista.findViewById<View>(androidx.media3.ui.R.id.exo_controller)?.setPadding(n.left, 0, n.right, n.bottom)
+            i
         }
         val barras = WindowCompat.getInsetsController(window, window.decorView)
         barras.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
