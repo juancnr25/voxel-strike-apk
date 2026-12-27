@@ -393,6 +393,8 @@ class Bitacora:
     info = debug
 
     def warning(self, m):
+        if "No supported JavaScript runtime" in str(m):
+            return   # se lee sin JavaScript a propósito
         anotar("Aviso: " + linea_error(m))
 
     def error(self, m):

@@ -4,7 +4,7 @@ A=os.path.dirname(os.path.abspath(__file__)); os.makedirs("/tmp/fake",exist_ok=T
 os.environ["NODE_REAL"]=shutil.which("node"); os.environ["PATH"]="/tmp/fake:"+os.environ["PATH"]; os.environ["YTDL_CASA"]="/tmp/casa4"; os.makedirs("/tmp/casa4/Documents",exist_ok=True)
 sys.path.insert(0,A); sys.argv=["x"]; import ytdl as m; m.carpetas(); m.preparar_motor(); print(m.app.motor)
 subprocess.run(["curl","-fsSL","https://raw.githubusercontent.com/yt-dlp/yt-dlp/master/test/test_jsc/test_ejs_integration.py","-o","/tmp/vect.py"],check=True)
-s=importlib.util.spec_from_file_location("vect","/tmp/vect.py"); v=importlib.util.module_from_spec(s); s.loader.exec_module(v)
+s=importlib.util.spec_from_file_location("vect","/tmp/vect.py"); v=importlib.util.module_from_spec(s); sys.modules["vect"]=v; s.loader.exec_module(v)
 import yt_dlp
 from yt_dlp.extractor.youtube.jsc._builtin.node import NodeJCP
 from yt_dlp.extractor.youtube.pot._director import YoutubeIEContentProviderLogger

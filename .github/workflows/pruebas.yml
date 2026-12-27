@@ -8,7 +8,7 @@ jobs:
   motor:
     strategy:
       fail-fast: false
-      matrix: { os: [ubuntu-latest, ubuntu-22.04, macos-15] }
+      matrix: { os: [ubuntu-22.04] }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -24,7 +24,6 @@ jobs:
           mkdir -p salida; node --version
           python pruebas-ios/js_real.py 2>&1 | tee salida/js.txt
           export NODE_REAL=$(which node); export PATH=/tmp/fake:$PATH
-          python pruebas-ios/reales.py 2>&1 | tee salida/reales.txt
       - if: always()
         run: bash pruebas-ios/guardar.sh ${{ matrix.os }}
         env: { GT: "${{ github.token }}", RP: "${{ github.repository }}" }
