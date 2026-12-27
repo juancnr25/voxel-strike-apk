@@ -1,9 +1,16 @@
-01:40:07  yt-dlp 2026.12.12, ffmpeg no, JavaScript v26.12.1, Python 3.13.18
+01:40:50  yt-dlp 2026.12.12, ffmpeg no, JavaScript v26.12.1, Python 3.13.18
 {'fase': 'listo', 'version': '2026.12.12', 'ffmpeg': False, 'node': 'v26.12.1', 'nueva': ''}
 disponible: True
-01:40:07  JavaScript de YouTube: node: bad option: --no-expose-wasm
-Traceback (most recent call last):
-  File "/home/runner/work/voxel-strike-apk/voxel-strike-apk/pruebas-ios/js_real.py", line 20, in <module>
-    n+=1; bien+=all(z is True for z in b); print(u[30:],b,f"{time.time()-t:.1f} s",[str(getattr(a,'error',''))[:200] for a in x if getattr(a,'error',None)] if b!=[] else "",flush=True)
-                                                                                                                              ^
-NameError: name 'x' is not defined
+01:40:51  JavaScript de YouTube: TypeError: Cannot read properties of undefined (reading 'worker_threads')
+    at require (/tmp/casa4/Library/YT_DOWNLOADER/js/trabajo.cjs:64:43)
+    at Object.<anonymous> (/tmp/casa4/Library/YT_DOWNLOADER/js/trabajo.cjs:1:24)
+    at Module._compile (node:internal/modules/cjs/loader:1968:14)
+    at O
+er/3661b2b3/tv-player-ias.vflset/tv-player-ias.js ['JsChallengeProviderError("TypeError: Cannot read properties of undefined (reading \'worker_threads\')\\n    at require (/tmp/casa4/Library/YT_DOWNLOADER/js/trabajo.cjs:64:43)\\n    at Object.<anonymous> ('] 0.4 s []
+01:40:51  JavaScript de YouTube: TypeError: Cannot read properties of undefined (reading 'worker_threads')
+    at require (/tmp/casa4/Library/YT_DOWNLOADER/js/trabajo.cjs:64:43)
+    at Object.<anonymous> (/tmp/casa4/Library/YT_DOWNLOADER/js/trabajo.cjs:1:24)
+    at Module._compile (node:internal/modules/cjs/loader:1968:14)
+    at O
+er/3661b2b3/player_ias_tcl.vflset/en_US/base.js ['JsChallengeProviderError("TypeError: Cannot read properties of undefined (reading \'worker_threads\')\\n    at require (/tmp/casa4/Library/YT_DOWNLOADER/js/trabajo.cjs:64:43)\\n    at Object.<anonymous> ('] 0.5 s []
+JAVASCRIPT 0 de 2
