@@ -1,16 +1,8 @@
-01:40:50  yt-dlp 2026.12.12, ffmpeg no, JavaScript v26.12.1, Python 3.13.18
+01:42:08  yt-dlp 2026.12.12, ffmpeg no, JavaScript v26.12.1, Python 3.13.18
 {'fase': 'listo', 'version': '2026.12.12', 'ffmpeg': False, 'node': 'v26.12.1', 'nueva': ''}
 disponible: True
-01:40:51  JavaScript de YouTube: TypeError: Cannot read properties of undefined (reading 'worker_threads')
-    at require (/tmp/casa4/Library/YT_DOWNLOADER/js/trabajo.cjs:64:43)
-    at Object.<anonymous> (/tmp/casa4/Library/YT_DOWNLOADER/js/trabajo.cjs:1:24)
-    at Module._compile (node:internal/modules/cjs/loader:1968:14)
-    at O
-er/3661b2b3/tv-player-ias.vflset/tv-player-ias.js ['JsChallengeProviderError("TypeError: Cannot read properties of undefined (reading \'worker_threads\')\\n    at require (/tmp/casa4/Library/YT_DOWNLOADER/js/trabajo.cjs:64:43)\\n    at Object.<anonymous> ('] 0.4 s []
-01:40:51  JavaScript de YouTube: TypeError: Cannot read properties of undefined (reading 'worker_threads')
-    at require (/tmp/casa4/Library/YT_DOWNLOADER/js/trabajo.cjs:64:43)
-    at Object.<anonymous> (/tmp/casa4/Library/YT_DOWNLOADER/js/trabajo.cjs:1:24)
-    at Module._compile (node:internal/modules/cjs/loader:1968:14)
-    at O
-er/3661b2b3/player_ias_tcl.vflset/en_US/base.js ['JsChallengeProviderError("TypeError: Cannot read properties of undefined (reading \'worker_threads\')\\n    at require (/tmp/casa4/Library/YT_DOWNLOADER/js/trabajo.cjs:64:43)\\n    at Object.<anonymous> ('] 0.5 s []
-JAVASCRIPT 0 de 2
+01:42:11  JavaScript de YouTube resuelto en 3 s
+er/3661b2b3/tv-player-ias.vflset/tv-player-ias.js [True, True] 3.2 s []
+01:42:16  JavaScript de YouTube resuelto en 5 s
+er/3661b2b3/player_ias_tcl.vflset/en_US/base.js [True, True] 5.0 s []
+JAVASCRIPT 2 de 2
