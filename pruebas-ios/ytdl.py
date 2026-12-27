@@ -424,23 +424,29 @@ def ejecutar(args, espera=60, **k):
 # El node de a-Shell no acepta el permiso ni el "-" con que lo llama yt-dlp, y la lectura se queda esperando para siempre.
 # Aquí recibe el programa en un archivo y deja el resultado en otro. Corre en un Worker porque ese hilo tiene 4 MB de pila:
 # el de los programas de a-Shell tiene 512 KB, y al analizar el reproductor de YouTube podría cerrarla.
-PRINCIPAL_JS = """const fs = require('fs'), { Worker } = require('worker_threads');
-const w = new Worker(process.argv[2]);
-w.on('message', m => fs.writeFileSync(process.argv[3], m));
-w.on('error', e => { fs.writeFileSync(process.argv[3] + '.error', String(e && e.stack || e)); });
+PRINCIPAL_JS = """const fs = require('fs'), { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
+if (isMainThread) {
+  const [, , guion, salida] = process.argv, w = new Worker(__filename, { workerData: guion });
+  w.on('message', m => fs.writeFileSync(salida, m));
+  w.on('error', e => fs.writeFileSync(salida + '.error', String(e && e.stack || e)));
+} else {
+  console.log = m => parentPort.postMessage(String(m));
+  // Como guion global, igual que cuando yt-dlp lo manda por la entrada: define funciones que chocan con las de un módulo
+  require('vm').runInThisContext(fs.readFileSync(workerData, 'utf8'), { filename: 'guion.js' });
+}
 """
 
 
 def resolver_js(_, guion):
     from yt_dlp.extractor.youtube.jsc.provider import JsChallengeProviderError
-    principal, trabajo, salida, marca = (os.path.join(JS, n) for n in ("principal.cjs", "trabajo.cjs", "salida.json", "en_curso"))
+    principal, texto, salida, marca = (os.path.join(JS, n) for n in ("principal.cjs", "guion.js", "salida.json", "en_curso"))
     for f in (salida, salida + ".error"):
         quitar(f)
     guardar_atomico(principal, PRINCIPAL_JS.encode())
-    guardar_atomico(trabajo, ("const { parentPort } = require('worker_threads');\nconsole.log = m => parentPort.postMessage(String(m));\n" + guion).encode())
+    guardar_atomico(texto, guion.encode())
     guardar_atomico(marca, b"1")   # si a-Shell se cierra a la mitad, la próxima vez no se intenta
     t0 = time.time()
-    c, a, b = ejecutar(["node", "--no-warnings", principal, trabajo, salida], 75)
+    c, a, b = ejecutar(["node", "--no-warnings", principal, texto, salida], 75)
     quitar(marca)
     try:
         with open(salida, encoding="utf-8") as f:
