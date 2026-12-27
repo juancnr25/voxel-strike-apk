@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""node como el de a-Shell: rechaza las opciones que no conoce y corre sin JIT."""
+import os,sys,time
+a=sys.argv[1:]
+if a in(["--version"],["-v"]): print("v26.12.1"); sys.exit(0)
+i=0
+while i<len(a):
+    if a[i]=="--" or not a[i].startswith("-"): break
+    if a[i] in("-e","--eval","-p","--print","--import","-r","--require"): i+=1
+    elif a[i] not in("--no-warnings","--input-type=module","--input-type=commonjs"):
+        sys.stderr.write("Unsupported embedded Node option: %s\n"%a[i]); sys.stderr.flush()
+        if os.fork()==0: os.close(1); os.close(2); time.sleep(600)   # el extremo de lectura queda abierto, como en a-Shell
+        os._exit(9)
+    i+=1
+os.execv(os.environ.get("NODE_REAL","/opt/node22/bin/node"),["node","--jitless","--no-expose-wasm"]+a)

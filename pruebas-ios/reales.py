@@ -16,17 +16,10 @@ def baja(n,u,e=None,max=720):
     s=esperar(lambda x:all(t["fase"] in("lista","error") for t in x["tareas"]) and len(x["tareas"])>len(antes),240,n)
     for t in s["tareas"]:
         if t["id"] not in antes: print("ok  " if t["fase"]=="lista" else "MAL ",n,"→",t["fase"],t["etiqueta"],t["contenedor"],f"{t['bytes']/1e6:.1f} MB",t["duracion"],"s",t["error"],t["detalle"][:200],f"{time.time()-t0:.0f} s",flush=True)
-baja("TED","https://www.ted.com/talks/tim_urban_inside_the_mind_of_a_master_procrastinator",max=360)
-baja("TED fragmento con subtítulos","https://www.ted.com/talks/derek_sivers_how_to_start_a_movement",{"subs":True,"corte":True,"desde":10,"hasta":25})
-baja("archive.org","https://archive.org/details/Popeye_forPresident",max=480)
-baja("Dailymotion","https://www.dailymotion.com/video/x5kesuj",{"tipo":"audio","audio":"mp3"})
+for n,u,e in (("YouTube 1","https://www.youtube.com/watch?v=jNQXAC9IVRw",None),("YouTube corto","https://youtu.be/pIuEQvo89VE?si=qPVL-a5MZdV8kSiI",None),("YouTube audio","https://www.youtube.com/watch?v=aqz-KE-bpKQ",{"tipo":"audio","audio":"mp3"}),("YouTube Short","https://www.youtube.com/shorts/tPEE9ZwTmy0",None)):
+    baja(n,u,e,max=480)
 baja("TikTok","https://www.tiktok.com/@scout2015/video/6718335390845095173")
-baja("Vimeo","https://vimeo.com/76979871")
-baja("Twitter","https://twitter.com/SpaceX/status/1732824684683784516")
-baja("Reddit","https://www.reddit.com/r/videos/comments/6rrwyj/")
-baja("SoundCloud","https://soundcloud.com/ethmusic/lostin-powers-she-so-heavy",{"tipo":"audio","audio":"m4a"})
-baja("YouTube","https://www.youtube.com/watch?v=jNQXAC9IVRw")
-baja("Bandcamp lista","https://davidtengrc.bandcamp.com/album/animal-crossing-lofi")
+baja("TED","https://www.ted.com/talks/derek_sivers_how_to_start_a_movement",max=360)
 for x in sorted(os.listdir(f)):
     if os.path.isfile(f+x): print("  ",x,"|",subprocess.run(["ffprobe","-v","error","-show_entries","stream=codec_name,height:format=duration","-of","compact=nk=1:p=0",f+x],capture_output=True,text=True).stdout.replace("\n"," ; "))
 print("\n".join(post("registro")["r"]["registro"][-60:])[:6000]); p.kill()
