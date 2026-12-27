@@ -18,8 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: "26" }
       - run: |
-          pip -q install -U "yt-dlp[default]" gallery-dl static-ffmpeg pytest
-          python -c "import static_ffmpeg.run as r,os; a,b=r.get_or_fetch_platform_executables_else_raise(); open(os.environ['GITHUB_PATH'],'a').write(os.path.dirname(a)+chr(10))"
+          pip -q install -U "yt-dlp[default]" gallery-dl pytest
       - run: |
           mkdir -p salida; node --version
           python pruebas-ios/js_real.py 2>&1 | tee salida/js.txt
