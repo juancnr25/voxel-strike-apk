@@ -12,4 +12,4 @@ while i<len(a):
         if os.fork()==0: os.close(1); os.close(2); time.sleep(600)   # el extremo de lectura queda abierto, como en a-Shell
         os._exit(9)
     i+=1
-os.execv(os.environ.get("NODE_REAL","/opt/node22/bin/node"),["node","--jitless","--no-expose-wasm"]+a)
+os.execv(os.environ.get("NODE_REAL","/opt/node22/bin/node"),["node","--jitless"]+a)

@@ -14,7 +14,7 @@ por=collections.OrderedDict()
 for q,r in zip(v.requests,v.responses): por.setdefault(q.input.player_url,[]).append((q,r))
 bien=0; n=0
 for u,l in list(por.items())[-14:]:
-    t=time.time(); m.app.motor["node"]="v26"
+    t=time.time(); x=[]; m.app.motor["node"]="v26"
     try: x=list(j.bulk_solve([q for q,_ in l])); b=[a==r for a,(_,r) in zip(x,l)]
     except Exception as e: b=[repr(e)[:200]]
     n+=1; bien+=all(z is True for z in b); print(u[30:],b,f"{time.time()-t:.1f} s",[str(getattr(a,'error',''))[:200] for a in x if getattr(a,'error',None)] if b!=[] else "",flush=True)
